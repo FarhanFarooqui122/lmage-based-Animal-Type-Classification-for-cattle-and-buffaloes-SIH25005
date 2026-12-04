@@ -78,4 +78,37 @@ describe('calculateATCScore', () => {
     const result = calculateATCScore('Gir', girIdeals, 42.25)
     expect(result?.classificationConfidence).toBe(42.25)
   })
+
+  it('applies the 30/25/25/20 trait weights', () => {
+    const result = calculateATCScore('Gir', { ...girIdeals, bodyLength: 170.5 }, 90)
+
+    expect(result?.traits[0].score).toBe(0)
+    expect(result?.traits.slice(1).map((trait) => trait.score)).toEqual([100, 100, 100])
+    expect(result?.overallScore).toBe(70)
+    expect(result?.grade).toBe('B+ (Good)')
+  })
+
+  it('rounds a uniform half-tolerance result to 50', () => {
+    const result = calculateATCScore(
+      'Gir',
+      { bodyLength: 162.75, heightAtWithers: 141.75, chestWidth: 50.4, rumpAngle: 26.25 },
+      90
+    )
+
+    expect(result?.traits.map((trait) => trait.score)).toEqual([50, 50, 50, 50])
+    expect(result?.overallScore).toBe(50)
+    expect(result?.grade).toBe('C (Average)')
+  })
+
+  it('does not let out-of-range measurements push the score below zero', () => {
+    const result = calculateATCScore(
+      'Gir',
+      { bodyLength: 999, heightAtWithers: 999, chestWidth: 999, rumpAngle: 999 },
+      90
+    )
+
+    expect(result?.traits.map((trait) => trait.score)).toEqual([0, 0, 0, 0])
+    expect(result?.overallScore).toBe(0)
+    expect(result?.grade).toBe('D (Poor)')
+  })
 })

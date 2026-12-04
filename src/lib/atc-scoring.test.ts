@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeTraitScore, getGrade } from './atc-scoring'
+import { calculateATCScore, computeTraitScore, getGrade } from './atc-scoring'
 
 describe('computeTraitScore', () => {
   it('gives a perfect score at the ideal measurement', () => {
@@ -51,5 +51,31 @@ describe('getGrade', () => {
     [0, 'D (Poor)'],
   ])('maps %i to %s', (score, grade) => {
     expect(getGrade(score)).toBe(grade)
+  })
+})
+
+describe('calculateATCScore', () => {
+  const girIdeals = { bodyLength: 155, heightAtWithers: 135, chestWidth: 48, rumpAngle: 25 }
+
+  it('scores the breed ideals at 100 with an A+ grade', () => {
+    const result = calculateATCScore('Gir', girIdeals, 91.5)
+
+    expect(result).not.toBeNull()
+    expect(result?.overallScore).toBe(100)
+    expect(result?.grade).toBe('A+ (Excellent)')
+    expect(result?.breed).toBe('Gir')
+    expect(result?.category).toBe('Cattle')
+    expect(result?.traits.map((trait) => trait.score)).toEqual([100, 100, 100, 100])
+    expect(result?.traits.map((trait) => trait.trait)).toEqual([
+      'Body Length',
+      'Height at Withers',
+      'Chest Width',
+      'Rump Angle',
+    ])
+  })
+
+  it('carries the classification confidence into the result', () => {
+    const result = calculateATCScore('Gir', girIdeals, 42.25)
+    expect(result?.classificationConfidence).toBe(42.25)
   })
 })

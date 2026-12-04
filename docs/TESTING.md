@@ -1,18 +1,20 @@
 # Testing
 
-There is no unit or end-to-end suite yet. CI covers static checks, and the wizard is verified
-manually with the plan below. Treat this page as the release checklist.
+Vitest covers the pure logic in `src/lib/` (scoring, breed standards, Excel export and the
+`cn()` helper); the wizard is still verified manually with the plan below. Treat this page as the
+release checklist.
 
 ## Automated checks
 
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
 
-CI runs all three on every push and pull request. The production build also runs the TypeScript
-check, so a broken type fails the build.
+CI runs all four on every push and pull request. The suite has 37 tests across four files. The
+production build also runs the TypeScript check, so a broken type fails the build.
 
 ## Manual wizard pass
 
@@ -97,7 +99,7 @@ Open an issue with the bug-report template and include:
 
 ## Known gaps
 
-- No automated coverage of the scoring math or the Excel output yet. If you add tests, prefer
-  Vitest for `src/lib/` and Playwright for the wizard flow.
+- No component or end-to-end coverage of the wizard yet. Use Playwright for the upload → classify →
+  measure → score → export flow.
 - Model accuracy is validated by the training run (89.4% validation accuracy), not by this app's
   test plan.

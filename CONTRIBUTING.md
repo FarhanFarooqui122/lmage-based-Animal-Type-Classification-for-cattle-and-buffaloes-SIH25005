@@ -26,11 +26,13 @@ Open <http://localhost:3000>.
 | `npm run dev` | Development server |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
+| `npm test` | Run the Vitest unit suite once |
+| `npm run test:watch` | Re-run Vitest on file changes |
 | `npm run build` | Production build; also runs the TypeScript check |
 | `npm start` | Serve the production build |
 
-`npm run build` must pass before pushing. CI runs lint, type-check and build on every push and pull
-request.
+`npm run lint`, `npm run typecheck`, `npm test` and `npm run build` must pass before pushing. CI
+runs all four on every push and pull request.
 
 ## Project layout
 
@@ -57,6 +59,8 @@ request.
 - **No training data or secrets.** Do not commit datasets, `.env` files or generated checkpoints.
 - **Keep the UI consistent.** Match the existing layout and wording; avoid restyling unrelated
   screens in the same change.
+- **Cover logic changes with tests.** Add or update Vitest cases in `src/lib/*.test.ts` for scoring,
+  breed-standard or export changes.
 - **Commit in focused steps.** Use `feat:`, `fix:`, `docs:` or `chore:` prefixes.
 
 ## Working on the model

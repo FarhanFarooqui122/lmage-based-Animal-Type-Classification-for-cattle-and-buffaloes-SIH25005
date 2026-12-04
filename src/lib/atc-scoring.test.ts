@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeTraitScore } from './atc-scoring'
+import { computeTraitScore, getGrade } from './atc-scoring'
 
 describe('computeTraitScore', () => {
   it('gives a perfect score at the ideal measurement', () => {
@@ -32,5 +32,24 @@ describe('computeTraitScore', () => {
 
   it('never exceeds 100', () => {
     expect(computeTraitScore(100, 100, 10, 'Trait').score).toBe(100)
+  })
+})
+
+describe('getGrade', () => {
+  it.each([
+    [100, 'A+ (Excellent)'],
+    [90, 'A+ (Excellent)'],
+    [89, 'A (Very Good)'],
+    [80, 'A (Very Good)'],
+    [79, 'B+ (Good)'],
+    [70, 'B+ (Good)'],
+    [69, 'B (Fair)'],
+    [60, 'B (Fair)'],
+    [59, 'C (Average)'],
+    [50, 'C (Average)'],
+    [49, 'D (Poor)'],
+    [0, 'D (Poor)'],
+  ])('maps %i to %s', (score, grade) => {
+    expect(getGrade(score)).toBe(grade)
   })
 })

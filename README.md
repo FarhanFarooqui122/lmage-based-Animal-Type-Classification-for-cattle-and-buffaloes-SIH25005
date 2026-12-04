@@ -24,7 +24,7 @@ Manual ATC scoring by field workers under the Rashtriya Gokul Mission is:
 - **Body measurement sliders** — Adjust body length, height at withers, chest width, and rump angle within breed-specific ideal ranges (with ±10% tolerance), in bilingual (English/Hindi) labels.
 - **Standardized ATC scoring** — A weighted 0–100 score with per-trait breakdown and A+/A/B+/B/C/D grades based on proximity to breed-specific RGM standards.
 - **Excel export** — Generate a formatted `.xlsx` ATC report (SheetJS) ready for BPA (Bharat Pashudhan App) integration.
-- **16 breed standards** — Scoring references the ideal body measurements for 10 cattle + 6 buffalo breeds defined per Rashtriya Gokul Mission guidelines.
+- **18 breed standards** - Scoring references the ideal body measurements for 10 cattle + 8 buffalo breeds defined per Rashtriya Gokul Mission guidelines.
 - **RGM branding** — Header/footer with Rashtriya Gokul Mission identity.
 
 ## How it works
@@ -272,7 +272,7 @@ A sample Gir cow photo is available at `public/images/sample-gir-cow.png` for qu
 - [ ] Integrate the generated ATC report directly into the **Bharat Pashudhan App (BPA)** API
 - [ ] Add 8 more detectables to the model (Tharparkar, Red Sindhi, Hariana, Rathi, Khillari, Deoni, Banni, Mehsana, Nagpuri, Pandharpuri) — breed standards already defined
 - [ ] Improve per-breed recall on small classes (Surti, Bhadawari) with data augmentation & class weighting
-- [ ] Expand the model to detect all 16 breeds with standards
+- [ ] Expand the model to detect all 18 breeds with standards
 - [ ] Add Hindi (Hindi UI) full localization beyond measurement labels
 - [ ] Offline-first mode (service worker caching of model weights for field use)
 - [ ] Mobile camera capture with on-device image cropping/auto-centering
@@ -348,7 +348,7 @@ src/
 ├── lib/
 │   ├── atc-data.ts        # Integration bridge (TF.js + scoring + export)
 │   ├── atc-scoring.ts     # Weighted ATC scoring algorithm
-│   ├── breed-standards.ts # 16 breed standards data
+│   ├── breed-standards.ts # 18 breed standards data
 │   ├── excel-export.ts    # XLSX generation (SheetJS)
 │   ├── tfjs-loader.ts     # TF.js model loader + classify
 │   └── utils.ts           # cn() helper

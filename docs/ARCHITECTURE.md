@@ -66,7 +66,7 @@ ResultsStep   → atc-scoring.calculateATCScore()
 | `src/lib/tfjs-loader.ts` | Load `model.json` + weight shards, run preprocessing and inference, return top-3 predictions. |
 | `src/lib/atc-data.ts` | Bridge between UI and ML/scoring/export; defines `CONFIDENCE_THRESHOLD` and the trait slider definitions. |
 | `src/lib/atc-scoring.ts` | Per-trait deviation scoring, weighted overall score and letter grade. |
-| `src/lib/breed-standards.ts` | Ideal measurements and tolerances for 16 breeds (10 cattle, 6 buffalo). |
+| `src/lib/breed-standards.ts` | Ideal measurements and tolerances for 18 breeds (10 cattle, 8 buffalo). |
 | `src/lib/excel-export.ts` | Build the `.xlsx` workbook and trigger the download. |
 | `src/types/` | Shared interfaces for predictions, measurements and results. |
 
@@ -128,7 +128,7 @@ The app and the training code meet only at `public/models/`: `model.json`, the
 
 ## Known limits
 
-- Only 8 of the 16 standards are detectable by the current model.
+- Only 8 of the 18 standards are detectable by the current model.
 - Per-breed recall is weakest for Surti and Bhadawari (small training classes).
 - The CPU backend is slower than WebGL but works on the target devices.
 - Asset paths are case-sensitive on Linux/Vercel even though Windows development is not.

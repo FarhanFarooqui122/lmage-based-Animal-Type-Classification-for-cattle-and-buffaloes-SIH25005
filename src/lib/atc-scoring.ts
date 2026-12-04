@@ -1,7 +1,7 @@
 import { ATCScoreResult, Measurements, TraitScore } from '@/types'
 import { getBreed } from './breed-standards'
 
-function computeTraitScore(
+export function computeTraitScore(
   measured: number,
   ideal: number,
   tolerancePercent: number,
@@ -26,7 +26,7 @@ function computeTraitScore(
   }
 }
 
-function getGrade(score: number): string {
+export function getGrade(score: number): string {
   if (score >= 90) return 'A+ (Excellent)'
   if (score >= 80) return 'A (Very Good)'
   if (score >= 70) return 'B+ (Good)'

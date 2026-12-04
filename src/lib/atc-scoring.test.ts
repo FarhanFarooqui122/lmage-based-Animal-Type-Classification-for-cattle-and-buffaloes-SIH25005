@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { calculateATCScore, computeTraitScore, getGrade } from './atc-scoring'
+import {
+  calculateATCScore,
+  computeTraitScore,
+  getGrade,
+  getMeasurementRanges,
+} from './atc-scoring'
 
 describe('computeTraitScore', () => {
   it('gives a perfect score at the ideal measurement', () => {
@@ -110,5 +115,24 @@ describe('calculateATCScore', () => {
     expect(result?.traits.map((trait) => trait.score)).toEqual([0, 0, 0, 0])
     expect(result?.overallScore).toBe(0)
     expect(result?.grade).toBe('D (Poor)')
+  })
+
+  it('returns null for an unknown breed', () => {
+    expect(calculateATCScore('Unknown', girIdeals, 90)).toBeNull()
+  })
+})
+
+describe('getMeasurementRanges', () => {
+  it('derives the slider range from the breed tolerance', () => {
+    expect(getMeasurementRanges('Gir')).toEqual({
+      bodyLength: { min: 140, max: 171, default: 155 },
+      heightAtWithers: { min: 122, max: 149, default: 135 },
+      chestWidth: { min: 43, max: 53, default: 48 },
+      rumpAngle: { min: 15, max: 40, default: 25 },
+    })
+  })
+
+  it('returns null for an unknown breed', () => {
+    expect(getMeasurementRanges('Unknown')).toBeNull()
   })
 })

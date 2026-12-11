@@ -90,12 +90,23 @@ export async function classifyImage(
     const logits = await output.data()
     const probs = Array.from(logits)
 
+    if (breedLabels.length === 0 || probs.length !== breedLabels.length) {
+      console.warn(
+        `Model returned ${probs.length} scores for ${breedLabels.length} labels; using demo predictions`,
+      )
+      return getMockPredictions()
+    }
+
     const predictions = breedLabels
-      .map((breed, i) => ({ breed, confidence: Math.round(probs[i] * 100) }))
+      .map((breed, i) => {
+        const probability = Number.isFinite(probs[i]) ? probs[i] : 0
+        const confidence = Math.min(100, Math.max(0, Math.round(probability * 100)))
+        return { breed, confidence }
+      })
       .sort((a, b) => b.confidence - a.confidence)
       .slice(0, 5)
 
-    return predictions
+    return predictions.length > 0 ? predictions : getMockPredictions()
   } catch (err) {
     console.error('Classification failed:', err)
     return getMockPredictions()

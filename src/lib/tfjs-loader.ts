@@ -14,6 +14,9 @@ let loadPromise: Promise<boolean> | null = null
 
 async function fetchJSON(path: string): Promise<ModelMetadata> {
   const res = await fetch(path)
+  if (!res.ok) {
+    throw new Error(`Failed to load ${path} (${res.status} ${res.statusText})`)
+  }
   return res.json()
 }
 

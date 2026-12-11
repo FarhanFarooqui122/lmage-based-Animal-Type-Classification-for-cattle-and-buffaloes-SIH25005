@@ -18,25 +18,47 @@ interface ExportData {
   grade: string
 }
 
+const TRAIT_ROWS = [
+  { trait: 'Body Length', label: 'Body Length (cm)', key: 'bodyLength' },
+  { trait: 'Height at Withers', label: 'Height at Withers (cm)', key: 'heightAtWithers' },
+  { trait: 'Chest Width', label: 'Chest Width (cm)', key: 'chestWidth' },
+  { trait: 'Rump Angle', label: 'Rump Angle (deg)', key: 'rumpAngle' },
+] as const satisfies ReadonlyArray<{
+  trait: string
+  label: string
+  key: keyof Measurements
+}>
+
 export function generateATCExcel(
   result: ATCScoreResult,
   measurements: Measurements,
   animalId?: string
 ): Blob {
   const now = new Date()
+  const traitRows = TRAIT_ROWS.map((definition) => {
+    const trait = result.traits.find((candidate) => candidate.trait === definition.trait)
+    return {
+      ...definition,
+      measured: measurements[definition.key],
+      ideal: trait?.ideal ?? measurements[definition.key],
+      score: trait?.score ?? 0,
+      status: trait?.status ?? 'poor',
+    }
+  })
+  const [bodyLength, heightAtWithers, chestWidth, rumpAngle] = traitRows
   const row: ExportData = {
     timestamp: now.toISOString(),
     breed: result.breed,
     category: result.category,
     classificationConfidence: result.classificationConfidence,
-    bodyLength: measurements.bodyLength,
-    bodyLengthScore: result.traits[0].score,
-    heightAtWithers: measurements.heightAtWithers,
-    heightAtWithersScore: result.traits[1].score,
-    chestWidth: measurements.chestWidth,
-    chestWidthScore: result.traits[2].score,
-    rumpAngle: measurements.rumpAngle,
-    rumpAngleScore: result.traits[3].score,
+    bodyLength: bodyLength.measured,
+    bodyLengthScore: bodyLength.score,
+    heightAtWithers: heightAtWithers.measured,
+    heightAtWithersScore: heightAtWithers.score,
+    chestWidth: chestWidth.measured,
+    chestWidthScore: chestWidth.score,
+    rumpAngle: rumpAngle.measured,
+    rumpAngleScore: rumpAngle.score,
     overallScore: result.overallScore,
     grade: result.grade,
   }
@@ -53,34 +75,13 @@ export function generateATCExcel(
     ['Classification Confidence', `${row.classificationConfidence}%`],
     [],
     ['Trait', 'Measured Value', 'Ideal Value', 'Score (0-100)', 'Status'],
-    [
-      'Body Length (cm)',
-      row.bodyLength,
-      result.traits[0].ideal,
-      row.bodyLengthScore,
-      result.traits[0].status,
-    ],
-    [
-      'Height at Withers (cm)',
-      row.heightAtWithers,
-      result.traits[1].ideal,
-      row.heightAtWithersScore,
-      result.traits[1].status,
-    ],
-    [
-      'Chest Width (cm)',
-      row.chestWidth,
-      result.traits[2].ideal,
-      row.chestWidthScore,
-      result.traits[2].status,
-    ],
-    [
-      'Rump Angle (deg)',
-      row.rumpAngle,
-      result.traits[3].ideal,
-      row.rumpAngleScore,
-      result.traits[3].status,
-    ],
+    ...traitRows.map((trait) => [
+      trait.label,
+      trait.measured,
+      trait.ideal,
+      trait.score,
+      trait.status,
+    ]),
     [],
     ['Overall ATC Score', row.overallScore],
     ['Grade', row.grade],

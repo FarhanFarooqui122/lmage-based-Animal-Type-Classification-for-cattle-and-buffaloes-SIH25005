@@ -48,4 +48,29 @@ describe('generateATCExcel', () => {
 
     expect(rows[3]).toEqual(['Animal ID', 'N/A'])
   })
+
+  it('matches traits by name instead of relying on array order', async () => {
+    const result = calculateATCScore('Gir', girIdeals, 88)!
+    const reordered = {
+      ...result,
+      traits: [result.traits[3], result.traits[1], result.traits[0], result.traits[2]],
+    }
+    const rows = await readSheet(generateATCExcel(reordered, girIdeals))
+
+    expect(rows[9]).toEqual(['Body Length (cm)', 155, 155, 100, 'excellent'])
+    expect(rows[10]).toEqual(['Height at Withers (cm)', 135, 135, 100, 'excellent'])
+    expect(rows[11]).toEqual(['Chest Width (cm)', 48, 48, 100, 'excellent'])
+    expect(rows[12]).toEqual(['Rump Angle (deg)', 25, 25, 100, 'excellent'])
+  })
+
+  it('writes a safe fallback row when a trait is missing', async () => {
+    const result = calculateATCScore('Gir', girIdeals, 88)!
+    const withoutChestWidth = {
+      ...result,
+      traits: result.traits.filter((trait) => trait.trait !== 'Chest Width'),
+    }
+    const rows = await readSheet(generateATCExcel(withoutChestWidth, girIdeals))
+
+    expect(rows[11]).toEqual(['Chest Width (cm)', 48, 48, 0, 'poor'])
+  })
 })

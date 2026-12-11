@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { exportToExcel, TRAITS, type AnimalCategory, type AtcResult, type TraitScore } from '@/lib/atc-data'
@@ -27,6 +28,23 @@ for (const t of TRAITS) {
 }
 
 export function ResultsStep({ result, breed, category, imageUrl, onRestart, classificationConfidence }: ResultsStepProps) {
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState('')
+
+  const handleExport = () => {
+    if (exporting) return
+    setExporting(true)
+    setExportError('')
+    try {
+      exportToExcel(result, breed, category, classificationConfidence)
+    } catch (error) {
+      console.error('Excel export failed:', error)
+      setExportError('The Excel report could not be generated. Please try again.')
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
     <div className="animate-fade-up flex flex-col gap-8">
       <div className="flex flex-col gap-3">
@@ -113,15 +131,24 @@ export function ResultsStep({ result, breed, category, imageUrl, onRestart, clas
       </div>
 
       <div className="flex flex-col gap-3 border-t-2 border-foreground pt-5 sm:flex-row sm:justify-center">
-        <Button size="lg" onClick={() => exportToExcel(result, breed, category, classificationConfidence)} className="w-full sm:w-auto">
+        <Button size="lg" onClick={handleExport} disabled={exporting} className="w-full sm:w-auto">
           <FileSpreadsheet className="size-4" aria-hidden />
-          Export to Excel (BPA format)
+          {exporting ? 'Preparing report…' : 'Export to Excel (BPA format)'}
         </Button>
         <Button variant="outline" size="lg" onClick={onRestart} className="w-full sm:w-auto">
           <RefreshCw className="size-4" aria-hidden />
           New classification
         </Button>
       </div>
+
+      {exportError && (
+        <p
+          role="alert"
+          className="border-2 border-foreground bg-destructive px-4 py-3 text-sm font-bold text-white shadow-[3px_3px_0_0_var(--foreground)]"
+        >
+          {exportError}
+        </p>
+      )}
     </div>
   )
 }

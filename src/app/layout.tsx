@@ -21,7 +21,7 @@ const notoDevanagari = Noto_Sans_Devanagari({
 })
 
 export const metadata: Metadata = {
-  title: 'ATC â€” Animal Type Classification | Rashtriya Gokul Mission',
+  title: 'ATC — Animal Type Classification | Rashtriya Gokul Mission',
   description:
     'AI-powered image-based Animal Type Classification for cattle and buffaloes. Upload a photo, identify the breed, enter measurements, and generate a standardized ATC score. Ministry of Fisheries, Animal Husbandry & Dairying, Government of India.',
   generator: 'v0.app',

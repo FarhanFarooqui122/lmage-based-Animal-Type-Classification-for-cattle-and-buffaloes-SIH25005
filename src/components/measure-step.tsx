@@ -15,6 +15,7 @@ interface MeasureStepProps {
   breed: string
   imageUrl: string
   isReliable: boolean
+  isFallback?: boolean
   measurements: Measurements
   onChange: (key: TraitKey, value: number) => void
   onBreedChange: (breed: string) => void
@@ -23,7 +24,7 @@ interface MeasureStepProps {
   onCalculate: () => void
 }
 
-export function MeasureStep({ breed, imageUrl, isReliable, measurements, onChange, onBreedChange, onReset, onBack, onCalculate }: MeasureStepProps) {
+export function MeasureStep({ breed, imageUrl, isReliable, isFallback = false, measurements, onChange, onBreedChange, onReset, onBack, onCalculate }: MeasureStepProps) {
   const standard = BREED_STANDARDS[breed]
   const allBreeds = Object.keys(BREED_STANDARDS)
   const cattleBreeds = allBreeds.filter((b) => getBreedCategory(b) === 'Cattle')
@@ -48,8 +49,18 @@ export function MeasureStep({ breed, imageUrl, isReliable, measurements, onChang
         >
           <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden />
           <p className="text-sm leading-relaxed">
-            The breed classification had low confidence. The <strong>{breed}</strong> standard is
-            being applied, but the ATC score should be treated with caution.
+            {isFallback ? (
+              <>
+                The on-device model could not be loaded, so this is a demo recommendation. The{' '}
+                <strong>{breed}</strong> standard is being applied; verify the breed before relying
+                on the ATC score.
+              </>
+            ) : (
+              <>
+                The breed classification had low confidence. The <strong>{breed}</strong> standard is
+                being applied, but the ATC score should be treated with caution.
+              </>
+            )}
           </p>
         </div>
       )}

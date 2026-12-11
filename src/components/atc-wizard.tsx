@@ -108,6 +108,7 @@ export default function AtcWizard() {
           breed={selectedBreed}
           imageUrl={imageUrl}
           isReliable={classification.isReliable}
+          isFallback={classification.isFallback}
           measurements={measurements}
           onChange={handleMeasurementChange}
           onBreedChange={handleBreedChange}

@@ -15,6 +15,7 @@ export interface ClassificationResult {
   confidence: number
   topPredictions: Array<{ breed: string; confidence: number }>
   isReliable: boolean
+  isFallback?: boolean
 }
 
 export interface Measurements {

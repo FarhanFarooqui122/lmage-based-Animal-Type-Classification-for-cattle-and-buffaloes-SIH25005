@@ -113,7 +113,23 @@ export function ClassifyStep({ loading, imageUrl, result, onBack, onNext }: Clas
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            {!result.isReliable && (
+            {result.isFallback && (
+              <div
+                role="status"
+                className="bg-warning text-warning-foreground flex items-start gap-3 border-2 border-foreground p-4 shadow-[4px_4px_0_0_var(--foreground)]"
+              >
+                <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden />
+                <div className="text-sm leading-relaxed">
+                  <p className="font-display font-black uppercase">Demo prediction — model unavailable</p>
+                  <p className="mt-1">
+                    The on-device model could not be loaded. These confidence values are illustrative;
+                    verify the breed before relying on the ATC score.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {!result.isFallback && !result.isReliable && (
               <div
                 role="alert"
                 className="bg-warning text-warning-foreground flex items-start gap-3 border-2 border-foreground p-4 shadow-[4px_4px_0_0_var(--foreground)]"

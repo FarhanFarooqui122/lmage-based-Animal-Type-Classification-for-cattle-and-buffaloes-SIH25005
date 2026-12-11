@@ -94,18 +94,18 @@ export async function classifyImage(
   return new Promise((resolve) => {
     const img = new Image()
     let settled = false
-    let timer: ReturnType<typeof setTimeout> | undefined
+    const timer = { id: undefined as ReturnType<typeof setTimeout> | undefined }
 
     const finish = (result: ClassificationResult) => {
       if (settled) return
       settled = true
-      if (timer) clearTimeout(timer)
+      if (timer.id) clearTimeout(timer.id)
       img.onload = null
       img.onerror = null
       resolve(result)
     }
 
-    timer = setTimeout(() => {
+    timer.id = setTimeout(() => {
       console.warn('Image classification timed out; using the demo prediction')
       finish(fallbackPrediction())
     }, CLASSIFICATION_TIMEOUT_MS)
@@ -125,6 +125,7 @@ export async function classifyImage(
           category,
           confidence: top.confidence,
           isReliable: top.confidence >= CONFIDENCE_THRESHOLD,
+          isFallback: false,
           topPredictions: predictions.slice(0, 3).map(p => ({
             breed: p.breed,
             confidence: p.confidence,
@@ -146,6 +147,7 @@ function fallbackPrediction(): ClassificationResult {
     category: 'Cattle',
     confidence: 88,
     isReliable: false,
+    isFallback: true,
     topPredictions: [
       { breed: 'Gir', confidence: 88 },
       { breed: 'Sahiwal', confidence: 6 },

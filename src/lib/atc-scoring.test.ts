@@ -38,6 +38,25 @@ describe('computeTraitScore', () => {
   it('never exceeds 100', () => {
     expect(computeTraitScore(100, 100, 10, 'Trait').score).toBe(100)
   })
+
+  it('returns a zero score when the tolerance is zero', () => {
+    expect(computeTraitScore(100, 100, 0, 'Trait').score).toBe(0)
+  })
+
+  it('returns finite values for invalid inputs', () => {
+    expect(computeTraitScore(Number.NaN, 100, 10, 'Trait')).toMatchObject({
+      value: 0,
+      score: 0,
+      ideal: 100,
+      status: 'poor',
+    })
+    expect(computeTraitScore(100, Number.POSITIVE_INFINITY, 10, 'Trait')).toMatchObject({
+      value: 100,
+      score: 0,
+      ideal: 0,
+      status: 'poor',
+    })
+  })
 })
 
 describe('getGrade', () => {

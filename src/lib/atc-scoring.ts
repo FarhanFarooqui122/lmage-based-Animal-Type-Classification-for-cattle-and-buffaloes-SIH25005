@@ -7,7 +7,21 @@ export function computeTraitScore(
   tolerancePercent: number,
   trait: string
 ): TraitScore {
-  const maxDeviation = ideal * (tolerancePercent / 100)
+  const maxDeviation = Math.abs(ideal) * (tolerancePercent / 100)
+  const hasFiniteInputs =
+    Number.isFinite(measured) && Number.isFinite(ideal) && Number.isFinite(tolerancePercent)
+
+  // A zero or non-finite tolerance would otherwise divide by zero and produce NaN/Infinity.
+  if (!hasFiniteInputs || !Number.isFinite(maxDeviation) || maxDeviation <= 0) {
+    return {
+      trait,
+      value: Number.isFinite(measured) ? measured : 0,
+      score: 0,
+      ideal: Number.isFinite(ideal) ? ideal : 0,
+      status: 'poor',
+    }
+  }
+
   const deviation = Math.abs(measured - ideal)
   const rawScore = Math.max(0, 100 - (deviation / maxDeviation) * 100)
   const score = Math.round(Math.min(100, rawScore))

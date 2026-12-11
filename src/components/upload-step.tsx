@@ -65,7 +65,10 @@ export function UploadStep({ onImageSelected }: UploadStepProps) {
           e.preventDefault()
           setDragging(true)
         }}
-        onDragLeave={() => setDragging(false)}
+        onDragLeave={(e) => {
+          // Ignore dragleave events fired when the pointer moves over children.
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false)
+        }}
         onDrop={onDrop}
         className={cn(
           'group grid cursor-pointer gap-6 border-2 border-foreground p-6 shadow-[6px_6px_0_0_var(--foreground)] transition-transform duration-150 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8',

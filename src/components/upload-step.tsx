@@ -12,10 +12,15 @@ interface UploadStepProps {
 export function UploadStep({ onImageSelected }: UploadStepProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
+  const [error, setError] = useState('')
 
   const handleFile = useCallback(
     (file: File) => {
-      if (!file.type.startsWith('image/')) return
+      if (!file.type.startsWith('image/')) {
+        setError('Please choose a JPG, PNG, or WEBP image.')
+        return
+      }
+      setError('')
       const url = URL.createObjectURL(file)
       onImageSelected(url)
     },
@@ -93,6 +98,15 @@ export function UploadStep({ onImageSelected }: UploadStepProps) {
           Select photo
         </Button>
       </div>
+
+      {error && (
+        <p
+          role="alert"
+          className="border-2 border-foreground bg-destructive px-4 py-3 text-sm font-bold text-white shadow-[3px_3px_0_0_var(--foreground)]"
+        >
+          {error}
+        </p>
+      )}
 
       <input
         ref={inputRef}

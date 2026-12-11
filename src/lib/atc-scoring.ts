@@ -40,13 +40,18 @@ export function computeTraitScore(
   }
 }
 
+export function getGradeParts(score: number): { grade: string; label: string } {
+  if (score >= 90) return { grade: 'A+', label: 'Excellent' }
+  if (score >= 80) return { grade: 'A', label: 'Very Good' }
+  if (score >= 70) return { grade: 'B+', label: 'Good' }
+  if (score >= 60) return { grade: 'B', label: 'Fair' }
+  if (score >= 50) return { grade: 'C', label: 'Average' }
+  return { grade: 'D', label: 'Poor' }
+}
+
 export function getGrade(score: number): string {
-  if (score >= 90) return 'A+ (Excellent)'
-  if (score >= 80) return 'A (Very Good)'
-  if (score >= 70) return 'B+ (Good)'
-  if (score >= 60) return 'B (Fair)'
-  if (score >= 50) return 'C (Average)'
-  return 'D (Poor)'
+  const { grade, label } = getGradeParts(score)
+  return `${grade} (${label})`
 }
 
 export function calculateATCScore(

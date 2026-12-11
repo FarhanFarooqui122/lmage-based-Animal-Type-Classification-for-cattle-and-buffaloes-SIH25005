@@ -3,6 +3,7 @@ import {
   calculateATCScore,
   computeTraitScore,
   getGrade,
+  getGradeParts,
   getMeasurementRanges,
 } from './atc-scoring'
 
@@ -75,6 +76,13 @@ describe('getGrade', () => {
     [0, 'D (Poor)'],
   ])('maps %i to %s', (score, grade) => {
     expect(getGrade(score)).toBe(grade)
+  })
+
+  it('returns the grade code and label used by the report', () => {
+    expect(getGradeParts(70)).toEqual({ grade: 'B+', label: 'Good' })
+    expect(getGradeParts(60)).toEqual({ grade: 'B', label: 'Fair' })
+    expect(getGradeParts(50)).toEqual({ grade: 'C', label: 'Average' })
+    expect(getGradeParts(49)).toEqual({ grade: 'D', label: 'Poor' })
   })
 })
 

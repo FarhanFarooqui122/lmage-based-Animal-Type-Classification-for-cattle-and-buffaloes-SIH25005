@@ -1,7 +1,7 @@
 import { classifyImage as tfClassify, getBreedCategory, loadModel } from '@/lib/tfjs-loader'
 import { getBreed, breedStandards as allStandards } from '@/lib/breed-standards'
 import { generateATCExcel, downloadExcel } from '@/lib/excel-export'
-import { calculateATCScore } from '@/lib/atc-scoring'
+import { calculateATCScore, getGradeParts } from '@/lib/atc-scoring'
 import type { Measurements as OurMeasurements, ClassificationResult as TypesClassificationResult } from '@/types'
 
 export type AnimalCategory = 'Cattle' | 'Buffalo'
@@ -165,13 +165,7 @@ export function computeAtcScore(measurements: Measurements, breed: string): AtcR
       status: traitStatus(t.score),
     }))
 
-    let grade = 'D'
-    let gradeLabel = 'Poor'
-    if (scored.overallScore >= 90) { grade = 'A+'; gradeLabel = 'Excellent' }
-    else if (scored.overallScore >= 80) { grade = 'A'; gradeLabel = 'Very Good' }
-    else if (scored.overallScore >= 70) { grade = 'B'; gradeLabel = 'Good' }
-    else if (scored.overallScore >= 55) { grade = 'C'; gradeLabel = 'Average' }
-
+    const { grade, label: gradeLabel } = getGradeParts(scored.overallScore)
     return { overall: scored.overallScore, grade, gradeLabel, traits }
   }
 
@@ -184,12 +178,7 @@ export function computeAtcScore(measurements: Measurements, breed: string): AtcR
     return { key: t.key, label: t.label, unit: t.unit, measured, ideal, score, status: traitStatus(score) }
   })
   const overall = Math.round(traits.reduce((sum, t) => sum + t.score, 0) / traits.length)
-  let grade = 'D'
-  let gradeLabel = 'Poor'
-  if (overall >= 90) { grade = 'A+'; gradeLabel = 'Excellent' }
-  else if (overall >= 80) { grade = 'A'; gradeLabel = 'Very Good' }
-  else if (overall >= 70) { grade = 'B'; gradeLabel = 'Good' }
-  else if (overall >= 55) { grade = 'C'; gradeLabel = 'Average' }
+  const { grade, label: gradeLabel } = getGradeParts(overall)
   return { overall, grade, gradeLabel, traits }
 }
 

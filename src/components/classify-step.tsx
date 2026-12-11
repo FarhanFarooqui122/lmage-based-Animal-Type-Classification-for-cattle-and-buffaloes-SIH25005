@@ -18,15 +18,21 @@ function confidenceText(c: number) {
   return 'text-destructive'
 }
 
+function clampConfidence(value: number) {
+  if (!Number.isFinite(value)) return 0
+  return Math.min(100, Math.max(0, value))
+}
+
 function ConfidenceRing({ value }: { value: number }) {
+  const confidence = clampConfidence(value)
   const r = 42
   const circumference = 2 * Math.PI * r
-  const offset = circumference * (1 - value / 100)
+  const offset = circumference * (1 - confidence / 100)
   return (
     <div
       className="relative size-28 shrink-0 border-2 border-foreground bg-card shadow-[3px_3px_0_0_var(--foreground)]"
       role="img"
-      aria-label={`Confidence ${value} percent`}
+      aria-label={`Confidence ${confidence} percent`}
     >
       <svg viewBox="0 0 100 100" className="size-full -rotate-90">
         <circle cx="50" cy="50" r={r} fill="none" strokeWidth="9" className="stroke-secondary" />
@@ -40,12 +46,12 @@ function ConfidenceRing({ value }: { value: number }) {
           strokeDashoffset={offset}
           className={cn(
             'transition-[stroke-dashoffset] duration-1000 ease-out',
-            value >= 80 ? 'stroke-success' : value >= 60 ? 'stroke-warning' : 'stroke-destructive',
+            confidence >= 80 ? 'stroke-success' : confidence >= 60 ? 'stroke-warning' : 'stroke-destructive',
           )}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display text-2xl leading-none font-black tabular-nums">{value}<span className="text-sm">%</span></span>
+        <span className="font-display text-2xl leading-none font-black tabular-nums">{confidence}<span className="text-sm">%</span></span>
         <span className="mt-1 text-[0.55rem] font-bold tracking-widest uppercase">confidence</span>
       </div>
     </div>
@@ -146,34 +152,37 @@ export function ClassifyStep({ loading, imageUrl, result, onBack, onNext }: Clas
 
               <div className="mt-6 flex flex-col gap-3 border-t-2 border-foreground pt-5">
                 <h4 className="kicker text-muted-foreground">Top 3 predictions</h4>
-                {result.topPredictions.map((p) => (
-                  <div key={p.breed} className="flex flex-col gap-1.5">
-                    <div className="flex items-baseline justify-between text-sm">
-                      <span className="font-bold uppercase tracking-wide">
-                        {p.breed}
-                        <span className="text-muted-foreground ml-2 text-[0.65rem] font-semibold tracking-widest">
-                          {getBreedCategory(p.breed)}
+                {result.topPredictions.map((p) => {
+                  const confidence = clampConfidence(p.confidence)
+                  return (
+                    <div key={p.breed} className="flex flex-col gap-1.5">
+                      <div className="flex items-baseline justify-between text-sm">
+                        <span className="font-bold uppercase tracking-wide">
+                          {p.breed}
+                          <span className="text-muted-foreground ml-2 text-[0.65rem] font-semibold tracking-widest">
+                            {getBreedCategory(p.breed)}
+                          </span>
                         </span>
-                      </span>
-                      <span className={cn('font-display text-base font-black tabular-nums', confidenceText(p.confidence))}>
-                        {p.confidence}%
-                      </span>
-                    </div>
-                    <div
-                      className="h-4 overflow-hidden border-2 border-foreground bg-secondary"
-                      role="progressbar"
-                      aria-valuenow={p.confidence}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label={`${p.breed} confidence`}
-                    >
+                        <span className={cn('font-display text-base font-black tabular-nums', confidenceText(confidence))}>
+                          {confidence}%
+                        </span>
+                      </div>
                       <div
-                        className={cn('animate-grow-bar h-full', confidenceColor(p.confidence))}
-                        style={{ width: `${p.confidence}%` }}
-                      />
+                        className="h-4 overflow-hidden border-2 border-foreground bg-secondary"
+                        role="progressbar"
+                        aria-valuenow={confidence}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`${p.breed} confidence`}
+                      >
+                        <div
+                          className={cn('animate-grow-bar h-full', confidenceColor(confidence))}
+                          style={{ width: `${confidence}%` }}
+                        />
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             </div>
           </div>

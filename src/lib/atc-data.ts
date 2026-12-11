@@ -7,6 +7,7 @@ import type { Measurements as OurMeasurements, ClassificationResult as TypesClas
 export type AnimalCategory = 'Cattle' | 'Buffalo'
 
 export const CONFIDENCE_THRESHOLD = 40
+const CLASSIFICATION_TIMEOUT_MS = 20_000
 
 export { getBreedCategory }
 
@@ -92,11 +93,32 @@ export async function classifyImage(
   await ensureModelLoaded()
   return new Promise((resolve) => {
     const img = new Image()
+    let settled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+
+    const finish = (result: ClassificationResult) => {
+      if (settled) return
+      settled = true
+      if (timer) clearTimeout(timer)
+      img.onload = null
+      img.onerror = null
+      resolve(result)
+    }
+
+    timer = setTimeout(() => {
+      console.warn('Image classification timed out; using the demo prediction')
+      finish(fallbackPrediction())
+    }, CLASSIFICATION_TIMEOUT_MS)
+
     img.crossOrigin = 'anonymous'
     img.onload = async () => {
       try {
         const predictions = await tfClassify(img)
         const top = predictions[0]
+        if (!top) {
+          finish(fallbackPrediction())
+          return
+        }
         const category = getBreedCategory(top.breed)
         const result: ClassificationResult = {
           breed: top.breed,
@@ -108,12 +130,12 @@ export async function classifyImage(
             confidence: p.confidence,
           })),
         }
-        resolve(result)
+        finish(result)
       } catch {
-        resolve(fallbackPrediction())
+        finish(fallbackPrediction())
       }
     }
-    img.onerror = () => resolve(fallbackPrediction())
+    img.onerror = () => finish(fallbackPrediction())
     img.src = imageUrl
   })
 }

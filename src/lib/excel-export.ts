@@ -46,11 +46,14 @@ export function generateATCExcel(
     }
   })
   const [bodyLength, heightAtWithers, chestWidth, rumpAngle] = traitRows
+  const classificationConfidence = Number.isFinite(result.classificationConfidence)
+    ? Math.min(100, Math.max(0, result.classificationConfidence))
+    : 0
   const row: ExportData = {
     timestamp: now.toISOString(),
     breed: result.breed,
     category: result.category,
-    classificationConfidence: result.classificationConfidence,
+    classificationConfidence,
     bodyLength: bodyLength.measured,
     bodyLengthScore: bodyLength.score,
     heightAtWithers: heightAtWithers.measured,

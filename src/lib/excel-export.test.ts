@@ -49,6 +49,17 @@ describe('generateATCExcel', () => {
     expect(rows[3]).toEqual(['Animal ID', 'N/A'])
   })
 
+  it('clamps invalid classification confidence values', async () => {
+    const result = calculateATCScore('Gir', girIdeals, 140)!
+    const highRows = await readSheet(generateATCExcel(result, girIdeals))
+    expect(highRows[6]).toEqual(['Classification Confidence', '100%'])
+
+    const invalidRows = await readSheet(
+      generateATCExcel({ ...result, classificationConfidence: Number.NaN }, girIdeals),
+    )
+    expect(invalidRows[6]).toEqual(['Classification Confidence', '0%'])
+  })
+
   it('matches traits by name instead of relying on array order', async () => {
     const result = calculateATCScore('Gir', girIdeals, 88)!
     const reordered = {

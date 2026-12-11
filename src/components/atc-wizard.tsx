@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { StepIndicator } from '@/components/step-indicator'
 import { UploadStep } from '@/components/upload-step'
 import { ClassifyStep } from '@/components/classify-step'
@@ -36,14 +36,18 @@ export default function AtcWizard() {
   const [selectedBreed, setSelectedBreed] = useState('')
   const [measurements, setMeasurements] = useState<Measurements>(defaultMeasurements())
   const [result, setResult] = useState<AtcResult | null>(null)
+  const classificationRequest = useRef(0)
 
   const handleImageSelected = useCallback(async (url: string) => {
+    const requestId = ++classificationRequest.current
     setImageUrl(url)
     setClassification(null)
     setClassifying(true)
     setStep(1)
 
     const res = await classifyImage(url)
+    if (requestId !== classificationRequest.current) return
+
     setClassification(res)
     setSelectedBreed(res.breed)
     setMeasurements(defaultMeasurements(res.breed))
@@ -67,7 +71,10 @@ export default function AtcWizard() {
   }, [classification, measurements, selectedBreed])
 
   const handleRestart = useCallback(() => {
+    // Invalidate any classification that is still in flight.
+    classificationRequest.current += 1
     if (imageUrl.startsWith('blob:')) URL.revokeObjectURL(imageUrl)
+    setClassifying(false)
     setStep(0)
     setImageUrl('')
     setClassification(null)

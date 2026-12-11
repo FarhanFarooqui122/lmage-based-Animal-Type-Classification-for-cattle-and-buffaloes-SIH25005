@@ -100,6 +100,8 @@ export function UploadStep({ onImageSelected }: UploadStepProps) {
         aria-hidden
         onChange={(e) => {
           const file = e.target.files?.[0]
+          // Reset the value so choosing the same file again still fires onChange.
+          e.target.value = ''
           if (file) handleFile(file)
         }}
       />

@@ -174,7 +174,7 @@ Ideal measurements are defined per breed in `src/lib/breed-standards.ts` (10 cat
 
 ### Prerequisites
 
-- Node.js 18+ and npm
+- Node.js 20.9+ and npm (Next.js 16.2 declares `node >=20.9.0`)
 - Python 3.10+ (only for model training, not required to run the app)
 
 ### Run locally

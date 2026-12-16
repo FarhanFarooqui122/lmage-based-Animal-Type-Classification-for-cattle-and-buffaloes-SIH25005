@@ -51,6 +51,7 @@ Upload Image → AI Classify Breed → Enter Measurements → ATC Score + Export
 - **Runtime:** CPU backend only (target field devices lack WebGL). Model is loaded lazily on first classification and cached for subsequent runs.
 - **Reliability:** Predictions below 40% confidence are flagged `isReliable=false` and show warnings in the classify and measure steps. The predicted breed stays selected as the starting point and can be overridden in the Measure step.
 - **Known limitations:** Per-breed recall is weakest on Surti (63%) and Bhadawari (52%) — small training classes.
+- **Accuracy caveat:** The ≈83% and 89.4% figures are validation accuracies reported by the training runs, not results from an independent benchmark; the repository does not include a separate evaluation dataset or per-class confusion matrix.
 
 **Model files** (`public/models/`): `model.json` (Keras 2 schema), `group1-shard1of3.bin` / `shard2of3` / `shard3of3` (weights), `metadata.json` (labels).
 

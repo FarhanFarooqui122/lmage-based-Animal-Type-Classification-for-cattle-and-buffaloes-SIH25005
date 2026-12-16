@@ -209,6 +209,20 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm test` | Run the Vitest suite once |
 | `npm run test:watch` | Re-run Vitest on file changes |
 
+### Tests
+
+`npm test` runs the Vitest suite once (`npm run test:watch` re-runs on changes). `vitest.config.mts`
+uses the `node` environment, maps `@` to `src/`, and includes `src/**/*.test.ts`:
+
+| Suite | Cases | What is covered |
+| --- | --- | --- |
+| `src/lib/atc-scoring.test.ts` | 28 | Trait scoring and status bands, tolerance and invalid-input handling, 30/25/25/20 weights, grade bands, and slider measurement ranges |
+| `src/lib/breed-standards.test.ts` | 6 | The 18-breed catalogue (10 cattle / 8 buffalo), every model label, positive ideals/tolerances, and lookup helpers |
+| `src/lib/excel-export.test.ts` | 6 | Workbook shape, header/footer values, missing-trait handling, confidence clamping and trait matching by name |
+| `src/lib/utils.test.ts` | 3 | `cn()` class merging, falsy-value removal and Tailwind conflict resolution |
+
+`npm run lint`, `npm run typecheck`, `npm test` and `npm run build` must pass before pushing.
+
 ### Deploy to Vercel
 
 ```bash

@@ -387,6 +387,11 @@ public/
 The Vitest suites live next to the modules they cover; `vitest.config.mts` at the repo root configures the
 Node environment and the `@` alias.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, project layout, commit rules and the pull-request
+workflow. Before pushing, run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
+
 ## License
 
 MIT

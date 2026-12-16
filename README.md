@@ -205,6 +205,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm run build` | Production build (fails on TypeScript errors) |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run the TypeScript check (`tsc --noEmit`) |
+| `npm test` | Run the Vitest suite once |
+| `npm run test:watch` | Re-run Vitest on file changes |
 
 ### Deploy to Vercel
 

@@ -369,16 +369,23 @@ src/
 ├── lib/
 │   ├── atc-data.ts        # Integration bridge (TF.js + scoring + export)
 │   ├── atc-scoring.ts     # Weighted ATC scoring algorithm
+│   ├── atc-scoring.test.ts
 │   ├── breed-standards.ts # 18 breed standards data
+│   ├── breed-standards.test.ts
 │   ├── excel-export.ts    # XLSX generation (SheetJS)
+│   ├── excel-export.test.ts
 │   ├── tfjs-loader.ts     # TF.js model loader + classify
-│   └── utils.ts           # cn() helper
+│   ├── utils.ts           # cn() helper
+│   └── utils.test.ts
 ├── types/
 │   └── index.ts           # Shared TypeScript interfaces
 public/
 ├── models/                # TF.js model (model.json, group1-shard*.bin, metadata.json)
 └── images/                # Sample images
 ```
+
+The Vitest suites live next to the modules they cover; `vitest.config.mts` at the repo root configures the
+Node environment and the `@` alias.
 
 ## License
 

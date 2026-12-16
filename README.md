@@ -20,7 +20,7 @@ Manual ATC scoring by field workers under the Rashtriya Gokul Mission is:
 - **AI breed identification** — Upload a photo of a cow or buffalo and a TensorFlow.js model identifies the breed from **8 Indian breeds** (Gir, Sahiwal, Kankrej, Ongole, Murrah, Surti, Jaffarabadi, Bhadawari) with confidence scores and top-3 predictions.
 - **Fully client-side ML** — All inference runs in the browser via TensorFlow.js on the CPU backend. No server-side ML compute, no API costs, works offline after first load.
 - **4-step guided wizard** — Upload → Classify → Measure → Score with a visual progress indicator.
-- **Low-confidence guard** — Predictions below a 40% confidence threshold are flagged as unreliable, with warning banners shown to prevent incorrect scoring.
+- **Low-confidence guard** — Predictions below a 40% confidence threshold are flagged as unreliable, with warning banners shown in the classify and measure steps.
 - **Body measurement sliders** — Adjust body length, height at withers, chest width, and rump angle within breed-specific ideal ranges (with ±10% tolerance), in bilingual (English/Hindi) labels.
 - **Standardized ATC scoring** — A weighted 0–100 score with per-trait breakdown and A+/A/B+/B/C/D grades based on proximity to breed-specific RGM standards.
 - **Excel export** — Generate a formatted `.xlsx` ATC report (SheetJS) ready for BPA (Bharat Pashudhan App) integration.
@@ -49,7 +49,7 @@ Upload Image → AI Classify Breed → Enter Measurements → ATC Score + Export
 - **Class labels:** `["Gir","Sahiwal","Kankrej","Ongole","Murrah","Surti","Jaffarabadi","Bhadawari"]`
 - **Category mapping:** Cattle = Gir, Sahiwal, Kankrej, Ongole; Buffalo = Murrah, Surti, Jaffarabadi, Bhadawari.
 - **Runtime:** CPU backend only (target field devices lack WebGL). Model is loaded lazily on first classification and cached for subsequent runs.
-- **Reliability:** Predictions below 40% confidence are flagged `isReliable=false`; the UI then shows "unknown breed" warnings and falls back to mock predictions, which are always marked unreliable.
+- **Reliability:** Predictions below 40% confidence are flagged `isReliable=false` and show warnings in the classify and measure steps. The predicted breed stays selected as the starting point and can be overridden in the Measure step.
 - **Known limitations:** Per-breed recall is weakest on Surti (63%) and Bhadawari (52%) — small training classes.
 
 **Model files** (`public/models/`): `model.json` (Keras 2 schema), `group1-shard1of3.bin` / `shard2of3` / `shard3of3` (weights), `metadata.json` (labels).
@@ -154,10 +154,13 @@ Overall letter grade (`getGradeParts`, used by `computeAtcScore`):
 Breed confidence and the ATC grade are separate numbers:
 
 - A prediction is reliable only when its top confidence is **≥ 40** (`CONFIDENCE_THRESHOLD` in
-  `src/lib/atc-data.ts`). Below that, the classify and measure steps both show an "unknown breed" warning.
-- If the image fails to load or TF.js throws, `fallbackPrediction()` returns **Gir at 88 %** with
-  `isReliable: false` — so a high-looking percentage on screen does not by itself mean the prediction is
-  trustworthy.
+  `src/lib/atc-data.ts`). Below that, the classify and measure steps both show an "unknown breed" warning;
+  the breed is still applied as a starting point and can be overridden in the Measure step.
+- Image decoding and classification are bounded by a **20-second timeout** (`CLASSIFICATION_TIMEOUT_MS`).
+  A timeout, image load failure, or thrown inference error returns `fallbackPrediction()` — **Gir at 88 %**
+  with `isReliable: false` and `isFallback: true` — and the UI labels it as a demo recommendation. Those
+  values are hard-coded, not model output, so a high-looking percentage on screen does not by itself mean
+  the prediction is trustworthy.
 
 Ideal measurements are defined per breed in `src/lib/breed-standards.ts` (10 cattle + 8 buffalo breeds, 18 in total).
 

@@ -289,7 +289,7 @@ A sample Gir cow photo is available at `public/images/sample-gir-cow.png` for qu
 
 ## Roadmap
 
-- [ ] Capture and add screenshots of the live wizard
+- [x] Capture and add screenshots of the wizard (see [Screenshots](#screenshots))
 - [ ] Integrate the generated ATC report directly into the **Bharat Pashudhan App (BPA)** API
 - [ ] Add 8 more detectables to the model (Tharparkar, Red Sindhi, Hariana, Rathi, Khillari, Deoni, Banni, Mehsana, Nagpuri, Pandharpuri) — breed standards already defined
 - [ ] Improve per-breed recall on small classes (Surti, Bhadawari) with data augmentation & class weighting

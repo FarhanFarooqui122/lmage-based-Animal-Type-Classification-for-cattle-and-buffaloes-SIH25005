@@ -18,7 +18,7 @@ Manual ATC scoring by field workers under the Rashtriya Gokul Mission is:
 ## Features
 
 - **AI breed identification** — Upload a photo of a cow or buffalo and a TensorFlow.js model identifies the breed from **8 Indian breeds** (Gir, Sahiwal, Kankrej, Ongole, Murrah, Surti, Jaffarabadi, Bhadawari) with confidence scores and top-3 predictions.
-- **Fully client-side ML** — All inference runs in the browser via TensorFlow.js on the CPU backend. No server-side ML compute, no API costs, works offline after first load.
+- **Fully client-side ML** — All inference runs in the browser via TensorFlow.js on the CPU backend. No server-side ML compute or API costs; the model files are cached by the browser after the first load.
 - **4-step guided wizard** — Upload → Classify → Measure → Score with a visual progress indicator.
 - **Low-confidence guard** — Predictions below a 40% confidence threshold are flagged as unreliable, with warning banners shown in the classify and measure steps.
 - **Body measurement sliders** — Adjust body length, height at withers, chest width, and rump angle within breed-specific ideal ranges (with ±10% tolerance), in bilingual (English/Hindi) labels.
@@ -268,7 +268,7 @@ A sample Gir cow photo is available at `public/images/sample-gir-cow.png` for qu
 | Model never loads, hangs or throws on first classification | A freshly exported `model.json` is in **Keras 3 schema**, which tfjs 4.x cannot load — run `python fix_tfjs_model.py` on it (idempotent) and redeploy |
 | First classification feels slow | The ≈10 MB model is fetched lazily on first use and cached afterwards; later runs are fast |
 | Predictions show "unknown breed" warnings | Top confidence is below the 40 % threshold (`CONFIDENCE_THRESHOLD` in `src/lib/atc-data.ts`), so the result is flagged unreliable and scoring shows a caution note |
-| Works offline after the first visit | Inference is client-side only (TF.js CPU backend); only the initial model download needs the network |
+| Reopening the app with no network | Inference is client-side only (TF.js CPU backend) and the model files are cached by the browser after the first load, but full offline-first app caching is still on the Roadmap |
 
 ## Roadmap
 

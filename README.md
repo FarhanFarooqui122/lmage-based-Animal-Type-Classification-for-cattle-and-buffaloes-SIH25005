@@ -218,9 +218,15 @@ height at withers 100–160 cm, chest width 30–80 cm, and rump angle 10–45°
 
 | Block | Fields |
 | --- | --- |
-| Header | Animal ID (or `N/A`), Breed, Category, Classification Confidence |
+| Header | Title, Generated (local `en-IN` timestamp), Animal ID (or `N/A`), Breed, Category, Classification Confidence |
 | Traits | Body Length (cm), Height at Withers (cm), Chest Width (cm), Rump Angle (deg) — each with its measured value, ideal value, 0–100 score and status |
 | Footer | Overall ATC Score, Grade |
+
+The workbook has a single `ATC Report` sheet. The file is named
+`ATC_Report_<Breed>_<timestamp>.xlsx` (spaces in the breed become underscores), and the download is
+triggered with a temporary object URL that is revoked after one second. The export button is disabled
+while a report is being prepared, so repeated clicks cannot start overlapping downloads; failures are
+shown in a `role="alert"` message.
 
 ## Privacy and data handling
 

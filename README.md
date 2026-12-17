@@ -40,6 +40,27 @@ Upload Image → AI Classify Breed → Enter Measurements → ATC Score + Export
 3. **Measure** — Guided sliders let the field worker record body length, height at withers, chest width, and rump angle. Slider bounds are the global ranges in `TRAITS`; the ideal marker and reset value come from the selected breed's standard.
 4. **Score** — The ATC scoring engine computes a weighted composite score (0–100) with a per-trait breakdown and letter grade, then exports a `.xlsx` report.
 
+### Architecture and data flow
+
+`page.tsx` renders `SiteHeader`, `WizardClient` and `SiteFooter`. `WizardClient` loads the wizard with
+`next/dynamic` and `ssr: false`, so TensorFlow.js is only pulled into the browser. `AtcWizard` owns the
+four-step state and passes it to the step components.
+
+```
+UploadStep
+  → AtcWizard.handleImageSelected()
+    → atc-data.classifyImage()
+      → ensureModelLoaded() → tfjs-loader.loadModel()   # lazy, cached
+      → tfjs-loader.classifyImage()                     # preprocess + predict
+      → isReliable = topConfidence >= 40
+  → ClassifyStep
+  → MeasureStep → computeAtcScore() → atc-scoring.calculateATCScore()
+  → ResultsStep → exportToExcel() → generateATCExcel() + downloadExcel()
+```
+
+The UI never calls TensorFlow.js or SheetJS directly: `src/lib/atc-data.ts` is the integration bridge
+between the components and the model, scoring and export modules.
+
 ## ML model details
 
 - **Architecture:** MobileNetV2-derived (Keras Sequential → TF.js **LayersModel**), 224×224 RGB input, 8 output classes.

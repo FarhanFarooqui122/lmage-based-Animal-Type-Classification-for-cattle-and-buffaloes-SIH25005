@@ -61,6 +61,14 @@ UploadStep
 The UI never calls TensorFlow.js or SheetJS directly: `src/lib/atc-data.ts` is the integration bridge
 between the components and the model, scoring and export modules.
 
+### Wizard state and reset
+
+`AtcWizard` keeps the image URL, classification, selected breed, measurements and result in React state.
+Starting over increments a request counter, so an in-flight classification cannot write into the reset
+wizard; it also revokes the `blob:` preview URL and clears the result and measurements. Changing the breed
+re-applies that breed's ideal measurements, while **Reset to breed standard** restores the ideals without
+changing the selected breed.
+
 ## ML model details
 
 - **Architecture:** MobileNetV2-derived (Keras Sequential → TF.js **LayersModel**), 224×224 RGB input, 8 output classes.

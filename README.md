@@ -21,7 +21,7 @@ Manual ATC scoring by field workers under the Rashtriya Gokul Mission is:
 - **Fully client-side ML** — All inference runs in the browser via TensorFlow.js on the CPU backend. No server-side ML compute or API costs; the model files are cached by the browser after the first load.
 - **4-step guided wizard** — Upload → Classify → Measure → Score with a visual progress indicator.
 - **Low-confidence guard** — Predictions below a 40% confidence threshold are flagged as unreliable, with warning banners shown in the classify and measure steps.
-- **Body measurement sliders** — Adjust body length, height at withers, chest width, and rump angle within breed-specific ideal ranges (with ±10% tolerance), in bilingual (English/Hindi) labels.
+- **Body measurement sliders** — Adjust body length, height at withers, chest width, and rump angle with breed-specific ideal markers and ±10% scoring tolerance, in bilingual (English/Hindi) labels.
 - **Standardized ATC scoring** — A weighted 0–100 score with per-trait breakdown and A+/A/B+/B/C/D grades based on proximity to breed-specific RGM standards.
 - **Excel export** — Generate a formatted `.xlsx` ATC report (SheetJS) ready for BPA (Bharat Pashudhan App) integration.
 - **18 breed standards** - Scoring references the ideal body measurements for 10 cattle + 8 buffalo breeds defined per Rashtriya Gokul Mission guidelines.
@@ -37,7 +37,7 @@ Upload Image → AI Classify Breed → Enter Measurements → ATC Score + Export
 
 1. **Upload** — Drag-drop or pick a photo of the animal. The image is validated and shown as a preview.
 2. **Classify** — The image is resized to 224×224, normalized to [-1, 1], and passed through the MobileNetV2-derived TF.js model. The top-3 breed predictions with confidence percentages are shown, plus a warning banner if confidence falls below the 40% reliability threshold.
-3. **Measure** — Guided sliders let the field worker record body length, height at withers, chest width, and rump angle. Slider ranges default to the breed's ideal values and tolerance.
+3. **Measure** — Guided sliders let the field worker record body length, height at withers, chest width, and rump angle. Slider bounds are the global ranges in `TRAITS`; the ideal marker and reset value come from the selected breed's standard.
 4. **Score** — The ATC scoring engine computes a weighted composite score (0–100) with a per-trait breakdown and letter grade, then exports a `.xlsx` report.
 
 ## ML model details
@@ -164,6 +164,13 @@ Breed confidence and the ATC grade are separate numbers:
   the prediction is trustworthy.
 
 Ideal measurements are defined per breed in `src/lib/breed-standards.ts` (10 cattle + 8 buffalo breeds, 18 in total).
+
+### Slider ranges
+
+`MeasureStep` uses the global bounds from `TRAITS` in `src/lib/atc-data.ts` — body length 100–190 cm,
+height at withers 100–160 cm, chest width 30–80 cm, and rump angle 10–45°. The ideal marker and the
+**Reset to breed standard** value come from the selected breed. `getMeasurementRanges()` in
+`src/lib/atc-scoring.ts` can derive ±10% ranges per breed, but the current UI does not call it.
 
 ## Excel report contents
 

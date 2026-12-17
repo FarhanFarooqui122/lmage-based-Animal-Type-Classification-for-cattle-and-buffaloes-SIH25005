@@ -211,6 +211,15 @@ height at withers 100–160 cm, chest width 30–80 cm, and rump angle 10–45°
 | Traits | Body Length (cm), Height at Withers (cm), Chest Width (cm), Rump Angle (deg) — each with its measured value, ideal value, 0–100 score and status |
 | Footer | Overall ATC Score, Grade |
 
+## Privacy and data handling
+
+- Photos are read locally with `URL.createObjectURL()` and passed to TensorFlow.js as pixel data; they are
+  **never uploaded** to a server. No photo data is sent anywhere — the only inference-related network
+  requests are the static model files under `public/models/`.
+- The Excel report is generated in the browser with SheetJS and downloaded as a local `.xlsx` file.
+- The app does not persist photos, measurements or scores: refreshing the page clears them, and
+  **Start over** revokes the preview URL and resets the wizard state.
+
 ## Getting started + deployment
 
 ### Prerequisites

@@ -324,6 +324,17 @@ into `public/models/` when it finishes.
 
 A sample Gir cow photo is available at `public/images/sample-gir-cow.png` for quick testing of the upload step.
 
+## Accessibility
+
+- The upload drop zone is keyboard-operable (`role="button"`, `tabIndex=0`; Enter/Space opens the picker)
+  and has an explicit `aria-label`.
+- The step indicator is a `<nav aria-label="Progress">` with `aria-current="step"` and screen-reader labels.
+- Async states use `aria-busy`/`aria-live`; low-confidence and export errors use `role="alert"`, and the
+  fallback notice uses `role="status"`.
+- Trait scores and prediction bars expose `role="progressbar"` with `aria-valuenow`/`min`/`max` and labels.
+- Measurement sliders are labelled and linked to their range hints with `aria-describedby`; focus-visible
+  styles are defined in `globals.css`. Every preview image has descriptive `alt` text.
+
 ## Troubleshooting
 
 | Symptom | Likely cause / fix |

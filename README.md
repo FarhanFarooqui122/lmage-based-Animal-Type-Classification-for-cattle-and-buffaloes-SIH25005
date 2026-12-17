@@ -367,6 +367,20 @@ A sample Gir cow photo is available at `public/images/sample-gir-cow.png` for qu
 | Excel Export | SheetJS (xlsx) |
 | Deployment | Vercel (Next.js standalone build) |
 
+## Design system
+
+The UI uses a light, neo-brutalist theme defined in `src/app/globals.css`:
+
+- **Typography:** Inter for body text, Archivo Black for display/headlines, and Noto Sans Devanagari for
+  Hindi labels (`src/app/layout.tsx`).
+- **Palette:** warm off-white background (`oklch(0.961 0.014 92)`), near-black foreground
+  (`oklch(0.19 0.012 95)`) and a lime accent (`oklch(0.9 0.19 112)`). Success, warning and destructive
+  tokens are also defined.
+- **Shape:** 2 px borders, hard offset shadows (3–6 px), a 0.125 rem base radius, and a 22 px dot-grid
+  background.
+- **Theme:** the app is light-only in practice (`colorScheme: 'light'`, theme color `#14140f`); dark tokens
+  exist in CSS but there is no theme toggle.
+
 ## Supported Breeds
 
 **Model detects (8):** Gir, Sahiwal, Kankrej, Ongole, Murrah, Surti, Jaffarabadi, Bhadawari

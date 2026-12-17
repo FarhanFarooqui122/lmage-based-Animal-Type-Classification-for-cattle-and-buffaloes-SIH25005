@@ -472,6 +472,21 @@ public/
 └── images/                # Sample images
 ```
 
+### Root files
+
+| Path | Purpose |
+| --- | --- |
+| `package.json`, `package-lock.json` | npm scripts and the locked dependency tree |
+| `next.config.ts` | Next.js config (`output: "standalone"`) |
+| `tsconfig.json`, `next-env.d.ts` | TypeScript config and generated Next.js types |
+| `eslint.config.mjs` | ESLint flat config |
+| `vitest.config.mts` | Vitest config (Node environment, `@` alias) |
+| `postcss.config.mjs`, `components.json` | Tailwind/PostCSS and shadcn/ui config |
+| `.nvmrc` | Node 22 LTS |
+| `CONTRIBUTING.md`, `AGENTS.md` | Contributor workflow and repository rules |
+| `colab_train.py`, `colab_run_all.py`, `train_local.py` | Model training scripts |
+| `fix_tfjs_model.py`, `requirements-train.txt` | TF.js export repair and Python training dependencies |
+
 The Vitest suites live next to the modules they cover; `vitest.config.mts` at the repo root configures the
 Node environment and the `@` alias.
 

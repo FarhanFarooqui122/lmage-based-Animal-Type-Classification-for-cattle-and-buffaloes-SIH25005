@@ -35,7 +35,7 @@ The app is a 4-step wizard that turns a single photo into a standardized ATC rep
 Upload Image → AI Classify Breed → Enter Measurements → ATC Score + Export
 ```
 
-1. **Upload** — Drag-drop or pick a photo of the animal. The image is validated and shown as a preview.
+1. **Upload** — Drag-drop or pick a single JPG, PNG or WEBP image (any `image/*` MIME is accepted); mobile browsers get a camera-capture hint and invalid files show an alert. The image is previewed locally, and a one-click sample at `public/images/sample-gir-cow.png` is available.
 2. **Classify** — The image is resized to 224×224, normalized to [-1, 1], and passed through the MobileNetV2-derived TF.js model. The top-3 breed predictions with confidence percentages are shown, plus a warning banner if confidence falls below the 40% reliability threshold.
 3. **Measure** — Guided sliders let the field worker record body length, height at withers, chest width, and rump angle. Slider bounds are the global ranges in `TRAITS`; the ideal marker and reset value come from the selected breed's standard.
 4. **Score** — The ATC scoring engine computes a weighted composite score (0–100) with a per-trait breakdown and letter grade, then exports a `.xlsx` report.

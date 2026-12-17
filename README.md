@@ -104,6 +104,17 @@ re-export (PowerShell `Get-FileHash <file> -Algorithm SHA256`, or `sha256sum <fi
 | `group1-shard3of3.bin` | `F2F6F9CE6A4F5F81DFC0899B28C0BC5C78290BF495843B5FAD73FC1FC92B6046` |
 | `metadata.json` | `93841F1DB267789E5D76CE47975EBB1C1C1C244FB9039F88786B7E9270164B84` |
 
+### Model loading and validation
+
+- `loadModel()` runs lazily on the first classification, switches TF.js to the CPU backend, fetches
+  `metadata.json` first and then loads `model.json` as a LayersModel (falling back to GraphModel).
+- The model and label list are cached; `atc-data.ts` also caches the loading promise and clears it on
+  failure so a later attempt can retry.
+- If `metadata.json` cannot be read, the loader uses the hard-coded eight labels. If the model returns a
+  different number of scores than labels, it falls back to the demo predictions instead of mislabelling
+  outputs.
+- Probabilities are clamped to 0–100 and sorted; the UI shows the top three of the five returned rows.
+
 ### `metadata.json`
 
 The app fetches `public/models/metadata.json` before the weights (`src/lib/tfjs-loader.ts`), so this file

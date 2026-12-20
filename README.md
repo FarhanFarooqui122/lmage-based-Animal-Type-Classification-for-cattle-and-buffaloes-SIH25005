@@ -251,8 +251,11 @@ shown in a `role="alert"` message.
 git clone https://github.com/FarhanFarooqui122/lmage-based-Animal-Type-Classification-for-cattle-and-buffaloes-SIH25005.git
 cd lmage-based-Animal-Type-Classification-for-cattle-and-buffaloes-SIH25005
 
-# Install dependencies
-npm install
+# Use the pinned Node version (optional if you already have Node 22)
+nvm use
+
+# Install dependencies from the lockfile
+npm ci
 
 # Run development server
 npm run dev

@@ -175,6 +175,10 @@ Only the 8 detectable breeds are extracted from these and split into train/val f
   fine-tuned weights are saved as `model_final.h5`, converted with `tensorflowjs_converter`, given a
   `metadata.json`, and zipped for download.
 
+If Phase 1 stops while the Colab runtime is still alive, **Cell 8b** reloads
+`/content/best_model_frozen.h5` so you can continue with Cell 9. A full runtime disconnect wipes
+`/content`, so checkpoints cannot be recovered and the run must restart from the data cells.
+
 ## ATC scoring formula
 
 The overall ATC score is a **weighted composite** of four body traits:

@@ -289,6 +289,13 @@ uses the `node` environment, maps `@` to `src/`, and includes `src/**/*.test.ts`
 
 `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` must pass before pushing.
 
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on pushes to `master` and on pull requests. On `ubuntu-latest` it checks
+out the repo, installs Node from `.nvmrc` with npm caching, runs `npm ci`, then `npm run lint`,
+`npm run typecheck`, `npm test` and `npm run build` (with `NEXT_TELEMETRY_DISABLED=1`). The workflow has
+read-only `contents` permission.
+
 ### Deploy to Vercel
 
 ```bash

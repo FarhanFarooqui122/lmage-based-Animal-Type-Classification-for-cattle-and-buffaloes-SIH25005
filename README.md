@@ -312,6 +312,9 @@ uses the `node` environment, maps `@` to `src/`, and includes `src/**/*.test.ts`
 | `src/lib/excel-export.test.ts` | 6 | Workbook shape, header/footer values, missing-trait handling, confidence clamping and trait matching by name |
 | `src/lib/utils.test.ts` | 3 | `cn()` class merging, falsy-value removal and Tailwind conflict resolution |
 
+The suite is unit-only and runs in Node: it covers pure library logic in `src/lib/` and does not include
+React component tests or end-to-end browser tests.
+
 `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` must pass before pushing.
 
 ### Continuous integration

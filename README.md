@@ -296,6 +296,15 @@ out the repo, installs Node from `.nvmrc` with npm caching, runs `npm ci`, then 
 `npm run typecheck`, `npm test` and `npm run build` (with `NEXT_TELEMETRY_DISABLED=1`). The workflow has
 read-only `contents` permission.
 
+### GitHub templates and dependency updates
+
+- `.github/dependabot.yml` checks npm and GitHub Actions weekly (up to 5 open PRs each) and labels the
+  updates.
+- `.github/pull_request_template.md` asks for a summary, change type, verification commands, model-file
+  status and a focused-change checklist.
+- `.github/ISSUE_TEMPLATE/bug_report.md` collects reproduction steps, breed/confidence/score details,
+  environment, console/network errors and a reminder not to attach personal images.
+
 ### Deploy to Vercel
 
 ```bash
@@ -492,6 +501,7 @@ public/
 | `vitest.config.mts` | Vitest config (Node environment, `@` alias) |
 | `postcss.config.mjs`, `components.json` | Tailwind/PostCSS and shadcn/ui config |
 | `.nvmrc` | Node 22 LTS |
+| `.github/` | CI workflow, Dependabot config, PR and bug-report templates |
 | `CONTRIBUTING.md`, `AGENTS.md` | Contributor workflow and repository rules |
 | `colab_train.py`, `colab_run_all.py`, `train_local.py` | Model training scripts |
 | `fix_tfjs_model.py`, `requirements-train.txt` | TF.js export repair and Python training dependencies |

@@ -84,6 +84,8 @@ changing the selected breed.
 
 **Model files** (`public/models/`): `model.json` (Keras 2 schema), `group1-shard1of3.bin` / `shard2of3` / `shard3of3` (weights), `metadata.json` (labels).
 
+Git tracks these files as binary: `.gitattributes` marks `public/models/*` and `*.bin` as `binary`, preventing line-ending conversion from corrupting the weights.
+
 | File | Size |
 | --- | --- |
 | `model.json` | 102 KB |

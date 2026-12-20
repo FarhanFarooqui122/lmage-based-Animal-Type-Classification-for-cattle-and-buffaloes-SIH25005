@@ -546,6 +546,19 @@ public/
 The Vitest suites live next to the modules they cover; `vitest.config.mts` at the repo root configures the
 Node environment and the `@` alias.
 
+## Library API
+
+The main exports in `src/lib/` (types are in `src/types/index.ts`):
+
+| Module | Exports | Notes |
+| --- | --- | --- |
+| `atc-data.ts` | `classifyImage(imageUrl)`, `computeAtcScore(measurements, breed)`, `exportToExcel(result, breed, category, confidence)` | UI-facing bridge; `classifyImage` applies the 20 s timeout and reliability flags |
+| `tfjs-loader.ts` | `loadModel()`, `isModelLoaded()`, `classifyImage(element)`, `getBreedCategory(breed)` | Lazy CPU model loading, low-level inference and category lookup |
+| `atc-scoring.ts` | `computeTraitScore()`, `calculateATCScore()`, `getGrade()`, `getGradeParts()`, `getMeasurementRanges()` | Trait scoring, weighted total, grade mapping and ±10% range helper |
+| `excel-export.ts` | `generateATCExcel(result, measurements, animalId?)`, `downloadExcel(blob, filename?)` | Workbook generation (returns a `Blob`) and browser download helper |
+| `breed-standards.ts` | `breedStandards`, `getBreed(name)`, `getBreedsByCategory(category)` | 18-breed catalogue and lookup helpers |
+| `utils.ts` | `cn(...inputs)` | Tailwind-aware class-name merge |
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, project layout, commit rules and the pull-request

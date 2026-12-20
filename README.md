@@ -156,6 +156,25 @@ Only the 8 detectable breeds are extracted from these and split into train/val f
 | `train_local.py` | Standalone local GPU training (e.g. RTX 2000 Ada 24 GB), `--skip-download`/`--skip-phase1` resume flags |
 | `fix_tfjs_model.py` | Converts Keras 3-format model.json to the Keras 2 schema tfjs 4.x can load (run after every export) |
 
+### Colab training pipeline
+
+`colab_train.py` is organized as numbered cells; the key defaults and stages are:
+
+- **Data:** download the three Kaggle datasets, keep only the 8 target breed folders, and split each breed
+  80/20 with seed 42.
+- **Inputs:** 224×224 RGB, batch size 32, 100 epochs, `categorical_crossentropy`.
+- **Augmentation:** rotation 30°, width/height shift 0.2, shear 0.15, zoom 0.2, horizontal flip,
+  brightness 0.8–1.2 and nearest fill; validation uses only MobileNetV2 preprocessing.
+- **Model:** frozen MobileNetV2 base → GlobalAveragePooling2D → Dropout 0.3 → Dense 256 ReLU →
+  Dropout 0.2 → softmax over 8 classes.
+- **Phase 1:** Adam at `1e-3`, early stopping (patience 10), `ReduceLROnPlateau` (factor 0.5, patience 5,
+  min LR `1e-7`) and best `val_accuracy` checkpoint `best_model_frozen.h5`.
+- **Phase 2:** unfreeze the top third of the base, Adam at `1e-5`, early stopping (patience 8),
+  `ReduceLROnPlateau` (patience 4, min LR `1e-8`) and `best_model_finetuned.h5`.
+- **Evaluate/export:** confusion matrix and classification report on the validation split; the best
+  fine-tuned weights are saved as `model_final.h5`, converted with `tensorflowjs_converter`, given a
+  `metadata.json`, and zipped for download.
+
 ## ATC scoring formula
 
 The overall ATC score is a **weighted composite** of four body traits:

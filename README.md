@@ -374,6 +374,15 @@ Flags: `--epochs` (default 100), `--batch-size` (64), `--split` (0.8), `--seed` 
 `--skip-download` and `--skip-phase1` to resume an interrupted run. Copy `training/output/tfjs_model/*`
 into `public/models/` when it finishes.
 
+Local training uses the `tf.data` pipeline (`image_dataset_from_directory`) rather than
+`ImageDataGenerator`: pixels are normalized to `[-1, 1]` with `(pixels / 127.5) - 1`, and training batches
+get RandomFlip, RandomRotation(0.3), RandomZoom(0.2), RandomBrightness(0.15) and RandomContrast(0.1)
+augmentation. It uses sparse categorical cross-entropy, Adam `1e-3` for Phase 1 and `1e-5` for Phase 2,
+and fine-tunes from layer `len(base.layers) * 2 // 3` onward. Existing `training/data/train` skips the
+download/split step, and `training/output/best_model_frozen.h5` is loaded before fine-tuning when present.
+`requirements-train.txt` lists tensorflow, tensorflowjs, kaggle, scikit-learn, matplotlib, seaborn, numpy
+and h5py.
+
 ## Screenshots
 
 | Step | Preview |

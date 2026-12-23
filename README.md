@@ -578,6 +578,21 @@ The main exports in `src/lib/` (types are in `src/types/index.ts`):
 | `breed-standards.ts` | `breedStandards`, `getBreed(name)`, `getBreedsByCategory(category)` | 18-breed catalogue and lookup helpers |
 | `utils.ts` | `cn(...inputs)` | Tailwind-aware class-name merge |
 
+### Shared TypeScript types
+
+`src/types/index.ts` defines the core data contracts:
+
+| Type | Fields |
+| --- | --- |
+| `BreedStandard` | `breed`, `category` (`Cattle` / `Buffalo`), `idealBodyLength`, `idealHeightAtWithers`, `idealChestWidth`, `idealRumpAngle`, `tolerancePercent`, `description` |
+| `ClassificationResult` | `breed`, `category`, `confidence`, `topPredictions` (`{ breed, confidence }[]`), `isReliable`, optional `isFallback` |
+| `Measurements` | `bodyLength`, `heightAtWithers`, `chestWidth`, `rumpAngle` |
+| `TraitScore` | `trait`, `value`, `score`, `ideal`, `status` (`excellent` / `good` / `average` / `poor`) |
+| `ATCScoreResult` | `overallScore`, `grade`, `traits`, `breed`, `category`, `classificationConfidence` |
+
+`atc-data.ts` also exports UI-facing types (`AnimalCategory`, `BreedPrediction`, `TraitDef`, `TraitKey`,
+`TraitScore`, `AtcResult`) that add bilingual labels, units and trait keys around these contracts.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, project layout, commit rules and the pull-request

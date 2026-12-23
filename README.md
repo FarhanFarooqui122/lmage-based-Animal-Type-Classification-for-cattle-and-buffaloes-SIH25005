@@ -574,6 +574,19 @@ tracked in the repository.
 The Vitest suites live next to the modules they cover; `vitest.config.mts` at the repo root configures the
 Node environment and the `@` alias.
 
+### Tooling configuration
+
+- `tsconfig.json`: `strict: true`, `noEmit`, `target: ES2017`, `module: esnext`,
+  `moduleResolution: bundler`, `jsx: react-jsx`, incremental builds, the `@/*` → `src/*` path alias, and
+  includes `next-env.d.ts`, `.ts`/`.tsx`/`.mts` sources plus generated `.next/types` and `.next/dev/types`.
+- `eslint.config.mjs`: flat config extending `eslint-config-next/core-web-vitals` and
+  `eslint-config-next/typescript`; ignores `.next/**`, `out/**`, `build/**` and `next-env.d.ts`.
+- `postcss.config.mjs` registers `@tailwindcss/postcss`; `components.json` uses the shadcn `base-nova`
+  style with CSS variables, Lucide icons and the `@/components` / `@/lib/utils` aliases.
+- `next.config.ts`: `output: "standalone"`, with `images.remotePatterns` left empty (no remote images).
+- `.editorconfig`: UTF-8, LF line endings, final newline, trimmed trailing whitespace (except Markdown),
+  2-space indentation (4 for `*.py`, tabs for `Makefile`).
+
 ## Library API
 
 The main exports in `src/lib/` (types are in `src/types/index.ts`):

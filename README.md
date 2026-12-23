@@ -215,6 +215,18 @@ Overall letter grade (`getGradeParts`, used by `computeAtcScore`):
 | ≥ 50 | C | Average |
 | < 50 | D | Poor |
 
+### Scoring edge cases
+
+- `computeTraitScore()` uses `maxDeviation = |ideal| × (tolerance / 100)`. If measured, ideal or tolerance
+  is non-finite, or `maxDeviation` is non-finite/non-positive, it returns score `0` with status `poor`;
+  non-finite measured or ideal values are reported as `0`.
+- `calculateATCScore()` and `getMeasurementRanges()` both return `null` for an unknown breed.
+- If `calculateATCScore()` returns `null`, `computeAtcScore()` in `atc-data.ts` falls back to the `TRAITS`
+  ideal/tolerance values and averages the four trait scores unweighted instead of using the
+  30/25/25/20 weights.
+- `calculateATCScore()` copies the supplied classification confidence into `ATCScoreResult`, but
+  confidence does not change the score.
+
 ### Confidence vs grade
 
 Breed confidence and the ATC grade are separate numbers:

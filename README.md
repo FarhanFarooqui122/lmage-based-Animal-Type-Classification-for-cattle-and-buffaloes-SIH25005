@@ -538,10 +538,16 @@ public/
 | `vitest.config.mts` | Vitest config (Node environment, `@` alias) |
 | `postcss.config.mjs`, `components.json` | Tailwind/PostCSS and shadcn/ui config |
 | `.nvmrc` | Node 22 LTS |
+| `.editorconfig` | UTF-8, LF line endings, 2-space indent (4 for Python), final newline and whitespace rules |
+| `.gitignore` | Excludes dependencies, build output, env files, training data and local-only notes |
 | `.github/` | CI workflow, Dependabot config, PR and bug-report templates |
-| `CONTRIBUTING.md`, `AGENTS.md` | Contributor workflow and repository rules |
+| `CONTRIBUTING.md` | Contributor workflow, rules and pull-request expectations |
+| `docs/` | Architecture, deployment and manual testing documentation |
 | `colab_train.py`, `colab_run_all.py`, `train_local.py` | Model training scripts |
 | `fix_tfjs_model.py`, `requirements-train.txt` | TF.js export repair and Python training dependencies |
+
+`AGENTS.md` and `CLAUDE.md` are local-only working notes: `.gitignore` excludes them, so they are not
+tracked in the repository.
 
 The Vitest suites live next to the modules they cover; `vitest.config.mts` at the repo root configures the
 Node environment and the `@` alias.
@@ -566,4 +572,4 @@ workflow. Before pushing, run `npm run lint`, `npm run typecheck`, `npm test` an
 
 ## License
 
-MIT
+MIT. No `LICENSE` file is currently tracked in the repository; add one before distributing the project.

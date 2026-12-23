@@ -355,6 +355,14 @@ npx vercel deploy
 
 All ML inference happens client-side (TensorFlow.js CPU backend), so no server-side ML compute or environment variables are needed. The app builds as a standard Next.js app (`output: "standalone"` in `next.config.ts`).
 
+For a Vercel dashboard deployment, import the repo with the Next.js preset, set install `npm ci`, build
+`npm run build`, and Node 22 (matching `.nvmrc`) if it is not detected automatically. Pushes to `master`
+deploy production and pull requests get preview deployments. File paths are case-sensitive on
+Vercel/Linux, so confirm the exact model filenames before deploying. `public/models/` is served as static
+assets: after replacing a model at the same paths, hard-reload and check the Network panel for the new
+sizes/checksums because browsers and the CDN may keep the old files. Vercel keeps previous deployments, so
+Instant Rollback can return to a known-good build.
+
 ### (Optional) Retrain the model
 
 1. Open `colab_train.py` and paste each cell into a Google Colab notebook (or paste the whole `colab_run_all.py` block).

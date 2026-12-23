@@ -452,6 +452,15 @@ A sample Gir cow photo is available at `public/images/sample-gir-cow.png` for qu
 | Excel Export | SheetJS (xlsx) |
 | Deployment | Vercel (Next.js standalone build) |
 
+### Package versions
+
+From `package.json` (`private: true`, version `0.1.0`; `package-lock.json` is committed):
+
+| Group | Packages |
+| --- | --- |
+| Runtime | `next` 16.2.10, `react` / `react-dom` 19.2.4, `@tensorflow/tfjs` ^4.22.0, `xlsx` ^0.18.5, `@base-ui/react` ^1.6.0, `class-variance-authority` ^0.7.1, `clsx` ^2.1.1, `lucide-react` ^1.25.0, `tailwind-merge` ^3.6.0, `tw-animate-css` ^1.4.0 |
+| Dev | `typescript` ^5, `eslint` ^9, `eslint-config-next` 16.2.10, `tailwindcss` ^4, `@tailwindcss/postcss` ^4, `vitest` ^4.1.12, `shadcn` ^4.13.1, `@types/node` ^20, `@types/react` ^19, `@types/react-dom` ^19 |
+
 ## Design system
 
 The UI uses a light, neo-brutalist theme defined in `src/app/globals.css`:

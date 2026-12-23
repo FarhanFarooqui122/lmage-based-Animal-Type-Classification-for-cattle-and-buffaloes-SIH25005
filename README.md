@@ -115,7 +115,18 @@ re-export (PowerShell `Get-FileHash <file> -Algorithm SHA256`, or `sha256sum <fi
 - If `metadata.json` cannot be read, the loader uses the hard-coded eight labels. If the model returns a
   different number of scores than labels, it falls back to the demo predictions instead of mislabelling
   outputs.
-- Probabilities are clamped to 0–100 and sorted; the UI shows the top three of the five returned rows.
+
+### Inference and demo predictions
+
+- `tfjs-loader.classifyImage()` reads pixels with `tf.browser.fromPixels()`, resizes bilinearly to
+  224×224, adds the batch dimension and normalizes inside `tf.tidy()`; the input and output tensors are
+  disposed in `finally`.
+- Raw outputs become integer percentages (`round(value × 100)`), with non-finite values treated as 0,
+  then are clamped to 0–100, sorted descending and limited to five candidates; `atc-data.ts` keeps the
+  top three for the result and display.
+- The built-in mock predictions are Gir 88, Sahiwal 5, Kankrej 3, Murrah 2 and Ongole 2. They are returned
+  when no model is loaded, labels are empty, the output count differs from the label count, inference
+  throws, or the prediction list is empty.
 
 ### `metadata.json`
 

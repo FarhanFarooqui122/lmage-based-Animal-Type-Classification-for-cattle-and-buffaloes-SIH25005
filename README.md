@@ -649,6 +649,14 @@ The main exports in `src/lib/` (types are in `src/types/index.ts`):
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, project layout, commit rules and the pull-request
 workflow. Before pushing, run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
 
+## Further documentation
+
+| Document | Contents |
+| --- | --- |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design constraints, component hierarchy, module responsibilities, model loading, scoring and extension points |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Vercel setup, model asset checks, caching, rollback and deployment checklist |
+| [`docs/TESTING.md`](docs/TESTING.md) | Automated checks and the manual wizard release checklist |
+
 ## License
 
 MIT. No `LICENSE` file is currently tracked in the repository; add one before distributing the project.

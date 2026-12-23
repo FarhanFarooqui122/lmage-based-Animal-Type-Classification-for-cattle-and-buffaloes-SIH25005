@@ -266,6 +266,16 @@ triggered with a temporary object URL that is revoked after one second. The expo
 while a report is being prepared, so repeated clicks cannot start overlapping downloads; failures are
 shown in a `role="alert"` message.
 
+### Workbook layout and values
+
+- Cell A1 is `Bharat Pashudhan App - ATC Report`, followed by `Generated` (localized with
+  `toLocaleString('en-IN')`), a blank row, then Animal ID (`N/A` if omitted), Breed, Category and
+  Classification Confidence (clamped to 0–100 and written as `<n>%`).
+- Trait rows are matched to the result by trait name; a missing trait falls back to the measured value as
+  its ideal, score `0` and status `poor`. Column widths are 25, 18, 15, 18 and 15 characters.
+- `generateATCExcel()` returns a `Blob`; `downloadExcel()` defaults to `atc-report-<timestamp>.xlsx`
+  when no filename is passed and clicks a temporary anchor appended to the document.
+
 ## Privacy and data handling
 
 - Photos are read locally with `URL.createObjectURL()` and passed to TensorFlow.js as pixel data; they are

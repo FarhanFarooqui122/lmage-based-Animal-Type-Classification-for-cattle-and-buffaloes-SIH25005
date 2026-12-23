@@ -235,7 +235,8 @@ Ideal measurements are defined per breed in `src/lib/breed-standards.ts` (10 cat
 `MeasureStep` uses the global bounds from `TRAITS` in `src/lib/atc-data.ts` — body length 100–190 cm,
 height at withers 100–160 cm, chest width 30–80 cm, and rump angle 10–45°. The ideal marker and the
 **Reset to breed standard** value come from the selected breed. `getMeasurementRanges()` in
-`src/lib/atc-scoring.ts` can derive ±10% ranges per breed, but the current UI does not call it.
+`src/lib/atc-scoring.ts` derives ideal ± tolerance ranges for body length, height at withers and chest
+width, but uses a fixed 15–40° range for rump angle; the current UI does not call the helper.
 
 ## Excel report contents
 
@@ -560,7 +561,7 @@ The main exports in `src/lib/` (types are in `src/types/index.ts`):
 | --- | --- | --- |
 | `atc-data.ts` | `classifyImage(imageUrl)`, `computeAtcScore(measurements, breed)`, `exportToExcel(result, breed, category, confidence)` | UI-facing bridge; `classifyImage` applies the 20 s timeout and reliability flags |
 | `tfjs-loader.ts` | `loadModel()`, `isModelLoaded()`, `classifyImage(element)`, `getBreedCategory(breed)` | Lazy CPU model loading, low-level inference and category lookup |
-| `atc-scoring.ts` | `computeTraitScore()`, `calculateATCScore()`, `getGrade()`, `getGradeParts()`, `getMeasurementRanges()` | Trait scoring, weighted total, grade mapping and ±10% range helper |
+| `atc-scoring.ts` | `computeTraitScore()`, `calculateATCScore()`, `getGrade()`, `getGradeParts()`, `getMeasurementRanges()` | Trait scoring, weighted total, grade mapping and range helper (ideal ± tolerance for three traits; fixed 15–40° rump angle) |
 | `excel-export.ts` | `generateATCExcel(result, measurements, animalId?)`, `downloadExcel(blob, filename?)` | Workbook generation (returns a `Blob`) and browser download helper |
 | `breed-standards.ts` | `breedStandards`, `getBreed(name)`, `getBreedsByCategory(category)` | 18-breed catalogue and lookup helpers |
 | `utils.ts` | `cn(...inputs)` | Tailwind-aware class-name merge |

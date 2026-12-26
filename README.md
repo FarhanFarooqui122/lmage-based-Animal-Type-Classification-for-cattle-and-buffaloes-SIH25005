@@ -69,6 +69,29 @@ wizard; it also revokes the `blob:` preview URL and clears the result and measur
 re-applies that breed's ideal measurements, while **Reset to breed standard** restores the ideals without
 changing the selected breed.
 
+### Upload and classification feedback
+
+- **Upload:** the drop zone takes the first dropped file and only checks that `file.type` starts with
+  `image/`; a rejected file shows the exact `role="alert"` message "Please choose a JPG, PNG, or WEBP image."
+  The hidden file input has `accept="image/*"`, `capture="environment"`, `className="sr-only"` and
+  `aria-hidden`; its value is cleared after each pick so choosing the same file again still triggers
+  `onChange`. Dragging over the zone adds the accent background and lifts it 1px. The sample button passes
+  `/images/sample-gir-cow.png` directly instead of creating a `blob:` URL.
+- **Classify loading:** while the promise is pending, the step shows the preview plus a skeleton card with
+  `aria-busy="true"`, `aria-live="polite"` and the screen-reader text "Classifying image, please wait";
+  **Proceed to measurements** is disabled while `loading` is true or `result` is null. **Start over** stays
+  enabled during loading.
+- **Confidence visuals:** the ring clamps non-finite values to 0 and uses success ≥ 80, warning ≥ 60 and
+  destructive below 60; the top-3 bars use the same colour bands. These display bands are separate from the
+  40% reliability threshold. The ring is `role="img"` with `aria-label="Confidence N percent"`, and each
+  prediction bar is a `role="progressbar"` with `aria-valuenow`/`min`/`max`.
+- **Banners:** an `isFallback` result shows the `role="status"` "Demo prediction — model unavailable" notice
+  and hides the low-confidence alert; a non-fallback result below 40% shows the `role="alert"` "Low
+  confidence — verify manually" notice. While loading, the heading reads "Reading the photo…" and the helper
+  text says the on-device classifier usually takes a few seconds.
+- **Top-three rows:** each row prints the breed's category next to its name using `getBreedCategory()`, with
+  confidence text and bar colouring from the display bands above.
+
 ## ML model details
 
 - **Architecture:** MobileNetV2-derived (Keras Sequential → TF.js **LayersModel**), 224×224 RGB input, 8 output classes.

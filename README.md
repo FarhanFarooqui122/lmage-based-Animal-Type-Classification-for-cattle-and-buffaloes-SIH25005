@@ -129,9 +129,11 @@ re-export (PowerShell `Get-FileHash <file> -Algorithm SHA256`, or `sha256sum <fi
 - Raw outputs become integer percentages (`round(value × 100)`), with non-finite values treated as 0,
   then are clamped to 0–100, sorted descending and limited to five candidates; `atc-data.ts` keeps the
   top three for the result and display.
-- The built-in mock predictions are Gir 88, Sahiwal 5, Kankrej 3, Murrah 2 and Ongole 2. They are returned
-  when no model is loaded, labels are empty, the output count differs from the label count, inference
-  throws, or the prediction list is empty.
+- `getMockPredictions()` returns Gir 88, Sahiwal 5, Kankrej 3, Murrah 2 and Ongole 2 when no model is loaded,
+  labels are empty, the output count differs from the label count, `model.predict()` throws, or the
+  prediction list is empty. These values are returned as ordinary predictions: `atc-data.ts` applies the
+  normal 40% check, so a failed load shows Gir 88% with `isReliable: true`, `isFallback: false`, no warning
+  banner and `topPredictions` Gir 88 / Sahiwal 5 / Kankrej 3.
 
 ### `metadata.json`
 
@@ -250,11 +252,14 @@ Breed confidence and the ATC grade are separate numbers:
 - A prediction is reliable only when its top confidence is **≥ 40** (`CONFIDENCE_THRESHOLD` in
   `src/lib/atc-data.ts`). Below that, the classify and measure steps both show an "unknown breed" warning;
   the breed is still applied as a starting point and can be overridden in the Measure step.
-- Image decoding and classification are bounded by a **20-second timeout** (`CLASSIFICATION_TIMEOUT_MS`).
-  A timeout, image load failure, or thrown inference error returns `fallbackPrediction()` — **Gir at 88 %**
-  with `isReliable: false` and `isFallback: true` — and the UI labels it as a demo recommendation. Those
-  values are hard-coded, not model output, so a high-looking percentage on screen does not by itself mean
-  the prediction is trustworthy.
+- Image decoding and classification are bounded by a **20-second timeout** (`CLASSIFICATION_TIMEOUT_MS`),
+  which starts only after `ensureModelLoaded()` resolves. A timeout or image load error returns
+  `fallbackPrediction()` from `atc-data.ts` — Gir 88% / Sahiwal 6% / Kankrej 3% with `isReliable: false` and
+  `isFallback: true` — so the classify step shows the "Demo prediction — model unavailable" banner and the
+  measure step repeats the warning. Errors escaping `tfClassify()` also land there.
+- Model-load failures and `model.predict()` errors caught inside `tfjs-loader.ts` use its five-item mock list
+  instead and do not set `isFallback`; those values pass the normal reliability check as noted under
+  [Inference and demo predictions](#inference-and-demo-predictions).
 
 Ideal measurements are defined per breed in `src/lib/breed-standards.ts` (10 cattle + 8 buffalo breeds, 18 in total).
 
@@ -462,6 +467,7 @@ A sample Gir cow photo is available at `public/images/sample-gir-cow.png` for qu
 | Model never loads, hangs or throws on first classification | A freshly exported `model.json` is in **Keras 3 schema**, which tfjs 4.x cannot load — run `python fix_tfjs_model.py` on it (idempotent) and redeploy |
 | First classification feels slow | The ≈10 MB model is fetched lazily on first use and cached afterwards; later runs are fast |
 | Predictions show "unknown breed" warnings | Top confidence is below the 40 % threshold (`CONFIDENCE_THRESHOLD` in `src/lib/atc-data.ts`), so the result is flagged unreliable and scoring shows a caution note |
+| Demo-looking values (Gir 88%, Sahiwal 5%, Kankrej 3%) appear with **no** warning banner | The loader returned its mock list because the model or metadata failed to load, or `predict()` threw. Check the console/Network tab for `/models/metadata.json`, `/models/model.json` and the shards, and run `python fix_tfjs_model.py` on the export. |
 | Reopening the app with no network | Inference is client-side only (TF.js CPU backend) and the model files are cached by the browser after the first load, but full offline-first app caching is still on the Roadmap |
 
 ## Roadmap

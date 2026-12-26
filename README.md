@@ -556,6 +556,35 @@ The UI uses a light, neo-brutalist theme defined in `src/app/globals.css`:
 - **Theme:** the app is light-only in practice (`colorScheme: 'light'`, theme color `#14140f`); dark tokens
   exist in CSS but there is no theme toggle.
 
+### App shell, fonts and metadata
+
+- `src/app/layout.tsx` loads three Google fonts through `next/font/google`: Inter (`subsets: ['latin',
+  'latin-ext']`, variable `--font-inter`), Archivo Black (`latin`, weight `400`, variable `--font-archivo`,
+  `display: 'swap'`) and Noto Sans Devanagari (`devanagari`, weights `400` and `600`, variable
+  `--font-devanagari`). It sets `<html lang="en">` with `bg-background` and the three font-variable classes
+  on `<html>`, and `antialiased` on `<body>`.
+- Metadata title is `ATC — Animal Type Classification | Rashtriya Gokul Mission`. The description covers the
+  upload → identify → measure → score workflow and names the Ministry of Fisheries, Animal Husbandry &
+  Dairying, Government of India; `generator` is `v0.app`.
+- Icons are `/icon-light-32x32.png` for light color schemes, `/icon-dark-32x32.png` for dark color schemes,
+  the vector `/icon.svg`, and `/apple-icon.png` for Apple touch icons. The `src/app/` directory also contains
+  `favicon.ico` as an App Router file convention.
+- Viewport settings are `colorScheme: 'light'` and `themeColor: '#14140f'`.
+- `WizardClient` shows a centered spinner with the text "Loading ATC Wizard…" while the dynamically imported
+  wizard chunk loads.
+
+### Public assets
+
+- App icons live at the root of `public/`: `icon-light-32x32.png`, `icon-dark-32x32.png`, `icon.svg` and
+  `apple-icon.png`.
+- `/placeholder.svg` is the fallback preview image in the classify, measure and results steps when no image
+  URL is present.
+- `public/images/` holds `sample-gir-cow.png`, the README screenshots `screenshot-upload.png` and
+  `screenshot-results.png`, and two raw screenshots with spaces in their names (`Screenshot 2026-08-19
+  222801.png`, `Screenshot 2026-08-19 222837.png`).
+- `file.svg`, `globe.svg`, `next.svg`, `vercel.svg` and `window.svg` are tracked Next.js starter assets that
+  neither `src/` nor `README.md` references.
+
 ## Supported Breeds
 
 **Model detects (8):** Gir, Sahiwal, Kankrej, Ongole, Murrah, Surti, Jaffarabadi, Bhadawari
@@ -600,7 +629,8 @@ src/
 ├── app/                    # Next.js App Router pages
 │   ├── page.tsx           # Home page
 │   ├── layout.tsx         # Root layout
-│   └── globals.css        # Tailwind v4 + shadcn theme
+│   ├── globals.css        # Tailwind v4 + shadcn theme
+│   └── favicon.ico        # App Router favicon
 ├── components/
 │   ├── atc-wizard.tsx     # 4-step wizard state controller
 │   ├── wizard-client.tsx  # Dynamic import wrapper (ssr:false)

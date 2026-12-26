@@ -171,8 +171,8 @@ Only the 8 detectable breeds are extracted from these and split into train/val f
 
 | Script | Purpose |
 |---|---|
-| `colab_train.py` | 13-cell Google Colab notebook: install → download → train → export TF.js |
-| `colab_run_all.py` | Single-cell all-in-one Colab runner |
+| `colab_train.py` | Google Colab notebook: 13 numbered cells plus the Cell 8b recovery cell — install → download → train → export TF.js |
+| `colab_run_all.py` | Single-cell all-in-one Colab runner (7 steps) |
 | `train_local.py` | Standalone local GPU training (e.g. RTX 2000 Ada 24 GB), `--skip-download`/`--skip-phase1` resume flags |
 | `fix_tfjs_model.py` | Converts Keras 3-format model.json to the Keras 2 schema tfjs 4.x can load (run after every export) |
 
@@ -198,6 +198,21 @@ Only the 8 detectable breeds are extracted from these and split into train/val f
 If Phase 1 stops while the Colab runtime is still alive, **Cell 8b** reloads
 `/content/best_model_frozen.h5` so you can continue with Cell 9. A full runtime disconnect wipes
 `/content`, so checkpoints cannot be recovered and the run must restart from the data cells.
+
+### Single-cell Colab runner
+
+`colab_run_all.py` packs the pipeline into seven steps inside one pasted cell: (1) upload `kaggle.json`
+through `files.upload()` and download the datasets, (2) extract the eight breed folders, (3) split 80/20
+with seed 42, (4) build `ImageDataGenerator` generators and the MobileNetV2 model, (5) train Phase 1 then
+Phase 2, (6) evaluate, and (7) convert to TF.js, write `metadata.json` and download the zip. Checkpoints are
+written to `/content/best_model_frozen.h5` and `/content/best_model_finetuned.h5`; Phase 2 reloads the frozen
+checkpoint inline, so there is no separate Cell 8b recovery step. A full Colab runtime disconnect still
+wipes `/content` and loses both checkpoints.
+
+Two metadata timestamps differ between the scripts: `colab_train.py` hard-codes
+`"timeStamp": "2026-07-23T00:00:00.000Z"`, while `colab_run_all.py` writes the current runtime time with a
+trailing `Z`. The deployed `public/models/metadata.json` carries its actual export time,
+`2026-08-18T16:56:26.000Z`; update or regenerate the template timestamp when producing a new export.
 
 ## ATC scoring formula
 

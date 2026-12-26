@@ -220,7 +220,10 @@ traitScore   = max(0, 100 − (deviation / maxDeviation) × 100)   // clamped to
 overallScore = Σ (traitScoreᵢ × weightᵢ)          // rounded to nearest integer
 ```
 
-Trait status thresholds: **Excellent** ≥ 85, **Good** ≥ 70, **Average** ≥ 50, else **Poor**.
+`computeTraitScore()` rounds each clamped `traitScore` to the nearest integer before the weighted sum, so
+the overall score uses those rounded values (for example, 84.6 becomes 85 and is classified **Excellent**)
+and is then rounded again. Trait status thresholds: **Excellent** ≥ 85, **Good** ≥ 70, **Average** ≥ 50,
+else **Poor**.
 
 Overall letter grade (`getGradeParts`, used by `computeAtcScore`):
 
@@ -239,9 +242,12 @@ Overall letter grade (`getGradeParts`, used by `computeAtcScore`):
   is non-finite, or `maxDeviation` is non-finite/non-positive, it returns score `0` with status `poor`;
   non-finite measured or ideal values are reported as `0`.
 - `calculateATCScore()` and `getMeasurementRanges()` both return `null` for an unknown breed.
-- If `calculateATCScore()` returns `null`, `computeAtcScore()` in `atc-data.ts` falls back to the `TRAITS`
-  ideal/tolerance values and averages the four trait scores unweighted instead of using the
-  30/25/25/20 weights.
+- If `calculateATCScore()` returns `null` (in practice, an unknown breed), `computeAtcScore()` in
+  `atc-data.ts` falls back to the global `TRAITS` defaults: ideals 150/132/55/25 and raw deviation windows
+  of 40/30/25/18 (body length, height, chest width, rump angle). It computes
+  `max(0, round(100 × (1 − deviation / tolerance)))` for each trait and averages the four scores unweighted
+  instead of using the 30/25/25/20 weights. Every known breed has a standard, so `calculateATCScore()` never
+  returns `null` for it and this fallback is not used.
 - `calculateATCScore()` copies the supplied classification confidence into `ATCScoreResult`, but
   confidence does not change the score.
 

@@ -92,6 +92,29 @@ changing the selected breed.
 - **Top-three rows:** each row prints the breed's category next to its name using `getBreedCategory()`, with
   confidence text and bar colouring from the display bands above.
 
+### Measurement and results controls
+
+- **Breed selector:** `MeasureStep` lists all 18 keys from `BREED_STANDARDS` in a native `<select>`, grouped
+  into **Cattle** (10) and **Buffalo** (8) `<optgroup>`s. Choosing a breed calls `onBreedChange()`, which
+  updates the selected breed and resets all four measurements to that breed's ideals. The control is
+  labelled "Breed standard" and hints "Override the AI prediction if the breed was misidentified".
+- **Sliders and protocol:** each range input (`step=1`) uses the global `TRAITS` min/max and shows its
+  current value and unit, the Hindi label and an `Ideal <value><unit>` marker derived from the selected
+  breed (or the global `TRAITS` ideal if no standard exists). The min/ideal/max row is linked with
+  `aria-describedby`. A **Field protocol** note asks for the animal to stand squarely on level ground, a tape
+  for lengths and a protractor/inclinometer for rump angle, with a Hindi sentence. The preview image is
+  hidden below the `lg` breakpoint. **Back** returns to classification without clearing state; **Reset to
+  breed standard** restores the current breed's ideals; **Calculate ATC score** requires a classification
+  and selected breed, stores the result and scrolls to the top.
+- **Results:** shows the overall score as `/100`, `grade — gradeLabel`, `breed · category`, and four trait
+  cards with measured/ideal values, score, progress bar and status badge. Badge and bar colours map
+  Excellent → success, Good → chart-3 blue, Average → warning and Poor → destructive. Classification
+  confidence is not displayed on this screen; it is only passed to the Excel export.
+- **Export and restart:** the export button reads "Export to Excel (BPA format)" and switches to
+  "Preparing report…" while `exporting`; failures show an inline `role="alert"` paragraph. **New
+  classification** invokes the same full restart path as **Start over** (revokes the blob preview, clears
+  state and returns to Upload).
+
 ## ML model details
 
 - **Architecture:** MobileNetV2-derived (Keras Sequential → TF.js **LayersModel**), 224×224 RGB input, 8 output classes.
@@ -325,17 +348,22 @@ width, but uses a fixed 15–40° range for rump angle; the current UI does not 
 | Traits | Body Length (cm), Height at Withers (cm), Chest Width (cm), Rump Angle (deg) — each with its measured value, ideal value, 0–100 score and status |
 | Footer | Overall ATC Score, Grade |
 
-The workbook has a single `ATC Report` sheet. The file is named
-`ATC_Report_<Breed>_<timestamp>.xlsx` (spaces in the breed become underscores), and the download is
-triggered with a temporary object URL that is revoked after one second. The export button is disabled
-while a report is being prepared, so repeated clicks cannot start overlapping downloads; failures are
-shown in a `role="alert"` message.
+The file is named `ATC_Report_<Breed>_<timestamp>.xlsx` (spaces in the breed become underscores; the
+timestamp is `Date.now()`), and the download is triggered with a temporary object URL that is revoked after
+one second. `exportToExcel()` is synchronous: `ResultsStep` uses an `exporting` flag to disable the button
+and switch its label to "Preparing report…", resets it in `finally`, and catches failures into a
+`role="alert"` message (`"The Excel report could not be generated. Please try again."`). Because the
+synchronous call completes before a typical repaint, the preparing label is rarely visible. Since
+`exportToExcel()` calls `generateATCExcel()` without an `animalId`, files produced from the UI always show
+`Animal ID: N/A`; direct callers can pass an ID. The UI also formats Grade as `"<code> - <label>"` (for
+example `A+ - Excellent`), while calling `generateATCExcel()` directly with `calculateATCScore()`'s result
+writes its grade string unchanged (`A+ (Excellent)`).
 
 ### Workbook layout and values
 
 - Cell A1 is `Bharat Pashudhan App - ATC Report`, followed by `Generated` (localized with
   `toLocaleString('en-IN')`), a blank row, then Animal ID (`N/A` if omitted), Breed, Category and
-  Classification Confidence (clamped to 0–100 and written as `<n>%`).
+  Classification Confidence (clamped to 0–100, non-finite values treated as 0, and written as `<n>%`).
 - Trait rows are matched to the result by trait name; a missing trait falls back to the measured value as
   its ideal, score `0` and status `poor`. Column widths are 25, 18, 15, 18 and 15 characters.
 - `generateATCExcel()` returns a `Blob`; `downloadExcel()` defaults to `atc-report-<timestamp>.xlsx`

@@ -585,6 +585,24 @@ The UI uses a light, neo-brutalist theme defined in `src/app/globals.css`:
 - `file.svg`, `globe.svg`, `next.svg`, `vercel.svg` and `window.svg` are tracked Next.js starter assets that
   neither `src/` nor `README.md` references.
 
+### Custom CSS utilities and animations
+
+`src/app/globals.css` imports `tailwindcss`, `tw-animate-css` and `shadcn/tailwind.css`, defines a `dark`
+custom variant targeting `.dark *`, and adds:
+
+- Utility classes: `.kicker` (0.6875 rem, weight 700, 0.22em tracking, uppercase), `.headline` (display
+  font, weight 400, line-height 0.92, -0.035em tracking, uppercase), `.brutal-card` (2 px border, card
+  background, 4 px hard shadow), `.brutal-shadow-sm` (3 px), `.brutal-shadow-lg` (6 px) and `.brutal-rule`
+  (2 px top border).
+- `.atc-slider`: a 12 px range track with a 2 px border and secondary background, a 24 px square lime thumb
+  with a 2 px border and 3 px hard shadow, a `translate(-1px, -1px)` WebKit hover lift and a 3 px accent
+  `focus-visible` ring; styled for both `::-webkit-slider-thumb` and `::-moz-range-thumb`.
+- `animate-grow-bar` (`grow-bar`, 0.9 s `cubic-bezier(0.22, 1, 0.36, 1)`, width from 0; used on confidence
+  and trait bars) and `animate-fade-up` (`fade-up`, 0.45 s ease, opacity 0 / 12 px offset; used on step
+  wrappers).
+- `::selection` uses accent lime, and the body dot grid draws a 1 px `oklch(0.19 0.012 95 / 7%)` dot on a
+  22 px tile.
+
 ## Supported Breeds
 
 **Model detects (8):** Gir, Sahiwal, Kankrej, Ongole, Murrah, Surti, Jaffarabadi, Bhadawari

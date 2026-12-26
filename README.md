@@ -381,8 +381,12 @@ read-only `contents` permission.
 
 ```bash
 npm run build
-npx vercel deploy
+npx vercel deploy --prod
 ```
+
+`npx vercel deploy` without `--prod` creates a preview deployment; `--prod` publishes to production.
+The CLI builds the project remotely, so the local build is a pre-flight check rather than a required
+upload artifact. The Git integration below handles production and preview deployments automatically.
 
 All ML inference happens client-side (TensorFlow.js CPU backend), so no server-side ML compute or environment variables are needed. The app builds as a standard Next.js app (`output: "standalone"` in `next.config.ts`).
 

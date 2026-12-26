@@ -109,12 +109,17 @@ re-export (PowerShell `Get-FileHash <file> -Algorithm SHA256`, or `sha256sum <fi
 ### Model loading and validation
 
 - `loadModel()` runs lazily on the first classification, switches TF.js to the CPU backend, fetches
-  `metadata.json` first and then loads `model.json` as a LayersModel (falling back to GraphModel).
-- The model and label list are cached; `atc-data.ts` also caches the loading promise and clears it on
-  failure so a later attempt can retry.
-- If `metadata.json` cannot be read, the loader uses the hard-coded eight labels. If the model returns a
-  different number of scores than labels, it falls back to the demo predictions instead of mislabelling
-  outputs.
+  `metadata.json` first and then loads `model.json` as a LayersModel (falling back to GraphModel). It
+  resolves `true` on success or `false` on failure, and concurrent calls share the in-flight promise.
+- `atc-data.ts` caches that promise for the page lifetime and only clears it if it rejects; because
+  `loadModel()` normally resolves `false` instead, a failed load is not retried by the UI until the page is
+  reloaded.
+- A non-OK `metadata.json` response or invalid JSON aborts the whole load before the weights are requested:
+  the catch block resets the labels, sets `model = null`, resolves `false` and classification falls back to
+  the loader's demo predictions. Missing or empty `labels` in a readable metadata file does not stop the
+  model loading, but inference then sees `breedLabels.length === 0` and returns demo predictions.
+- If the model returns a different number of scores than labels, `classifyImage()` also returns the demo
+  predictions instead of mislabelling outputs (the same path used when `model.predict()` throws).
 
 ### Inference and demo predictions
 
@@ -143,9 +148,9 @@ decides what each output neuron means:
 | `packageVersion` | `0.8.4-alpha2` (`@teachablemachine/image`) |
 | `timeStamp` | `2026-08-18T16:56:26.000Z` — when this export was produced |
 
-If the fetch fails, the loader falls back to the same eight labels hard-coded in `tfjs-loader.ts`. When you
-retrain, keep the `labels` array in the exact order of the model's output layer — predictions are mapped by
-index, not by name.
+If the fetch fails, the page falls back to the demo prediction path as described above; `tfjs-loader.ts`
+restores these eight labels as its hard-coded fallback constant. When you retrain, keep the `labels` array
+in the exact order of the model's output layer — predictions are mapped by index, not by name.
 
 ### Training data
 

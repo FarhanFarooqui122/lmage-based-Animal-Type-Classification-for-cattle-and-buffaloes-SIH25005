@@ -445,10 +445,26 @@ Local training uses the `tf.data` pipeline (`image_dataset_from_directory`) rath
 `ImageDataGenerator`: pixels are normalized to `[-1, 1]` with `(pixels / 127.5) - 1`, and training batches
 get RandomFlip, RandomRotation(0.3), RandomZoom(0.2), RandomBrightness(0.15) and RandomContrast(0.1)
 augmentation. It uses sparse categorical cross-entropy, Adam `1e-3` for Phase 1 and `1e-5` for Phase 2,
-and fine-tunes from layer `len(base.layers) * 2 // 3` onward. Existing `training/data/train` skips the
-download/split step, and `training/output/best_model_frozen.h5` is loaded before fine-tuning when present.
-`requirements-train.txt` lists tensorflow, tensorflowjs, kaggle, scikit-learn, matplotlib, seaborn, numpy
-and h5py.
+and fine-tunes from layer `len(base.layers) * 2 // 3` onward. `requirements-train.txt` lists tensorflow,
+tensorflowjs, kaggle, scikit-learn, matplotlib, seaborn, numpy and h5py.
+
+- **Startup checks:** `train_local.py` exits if the `kaggle` CLI is missing or `~/.kaggle/kaggle.json`
+  does not exist, and passes `KAGGLE_CONFIG_DIR` pointing at `~/.kaggle`. Existing zips in
+  `training/downloads/` are reused rather than re-downloaded.
+- **Breed naming and extraction:** the buffalo list uses the dataset spelling `Bhadwari` and maps it to
+  `Bhadawari` while extracting images; accepted file extensions are `.jpg`, `.jpeg` and `.png`. Duplicate
+  filenames get an 8-character MD5 suffix.
+- **Data split:** `--split` (default `0.8`) copies images from `training/raw/` into
+  `training/data/train` and `training/data/val`. A non-empty existing `training/data/train` skips
+  downloading, extracting and splitting entirely.
+- **Checkpoints and evaluation:** Phase 1 writes `training/output/best_model_frozen.h5` when
+  `val_accuracy` improves; before Phase 2 the script loads that checkpoint if it exists (also when
+  `--skip-phase1` is passed). Phase 2 must produce `best_model_finetuned.h5` or the script exits. Evaluation
+  prints validation loss/accuracy and, when `scikit-learn` imports successfully, a classification report;
+  unlike the Colab pipeline it does not plot a confusion matrix.
+- **Export:** `export_tfjs()` saves `training/output/model_final.h5` and writes
+  `training/output/tfjs_model/` with `model.json`, weight shards and a `metadata.json` containing
+  `tfjsVersion`, `timeStamp` (UTC ISO), `userMetadata`, `modelName`, `labels` and `imageSize`.
 
 ## Screenshots
 
